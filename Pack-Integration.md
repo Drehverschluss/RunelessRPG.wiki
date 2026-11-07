@@ -42,26 +42,22 @@ Only the changed entries are shown; keep everything else of the file. The percen
 ## Dungeon Difficulty
 
 Dungeon Difficulty scales the attributes of looted gear by the difficulty level of the place where it is found. It
-only scales the attributes listed in `loot_scaling` (`config/dungeon_difficulty_v2.json`). To make mana on armor grow
-with the level, add RunelessRPG's attributes there:
+only scales the attributes listed in `loot_scaling` (`config/dungeon_difficulty/difficulty_v2.json`). To make mana on
+armor grow with the level, add RunelessRPG's attributes to the `attributes` list of the existing armor entry:
 
 ```json
 {
+  "meta": {
+    "rounding_unit": 0.01
+  },
   "loot_scaling": {
     "armor": [
       {
-        "item_matches": { "id": "*" },
+        "item_matches": { "id": "", "loot_table_regex": "", "rarity_regex": "" },
         "attributes": [
-          { "attribute": "runelessrpg:max_mana", "operation": "MULTIPLY_BASE", "value": 0.1 },
-          { "attribute": "runelessrpg:mana_regen", "operation": "MULTIPLY_BASE", "value": 0.1 }
-        ]
-      }
-    ],
-    "weapons": [
-      {
-        "item_matches": { "id": "*" },
-        "attributes": [
-          { "attribute": "runelessrpg:max_mana", "operation": "MULTIPLY_BASE", "value": 0.1 }
+          { "attribute": "minecraft:generic.armor", "operation": "MULTIPLY_BASE", "randomness": 0.0, "value": 0.1, "offset": 0.0 },
+          { "attribute": "runelessrpg:max_mana", "operation": "MULTIPLY_BASE", "randomness": 0.0, "value": 0.1, "offset": 0.0 },
+          { "attribute": "runelessrpg:mana_regen", "operation": "MULTIPLY_BASE", "randomness": 0.0, "value": 0.1, "offset": 0.0 }
         ]
       }
     ]
@@ -69,13 +65,18 @@ with the level, add RunelessRPG's attributes there:
 }
 ```
 
-Add these entries to the existing `armor` and `weapons` lists of your config. `MULTIPLY_BASE` raises the item's own
-`add_value` modifiers of that attribute by `value` × level (10 % per level here), so only gear that already has mana
-gets more; `ADDITION` adds `value` × level to every matching item. The format was checked against Dungeon
-Difficulty's 1.21.1 source (`Config.java`, `ItemScaling.java`).
+Only the changed entries are shown; keep everything else of the file. An empty `id` matches every item.
 
-Mana Cost is a percentage that is better when lower; scaling it with `MULTIPLY_BASE` makes a −10 % item −15 % at
-level 5, so the floor `minManaCostPercent` matters more with it.
+- `MULTIPLY_BASE` raises the item's own `add_value` modifiers of that attribute by `value` per level (10 % here), so
+  only gear that already has mana gets more. `ADDITION` adds `value` per level to every matching item.
+- **`rounding_unit`:** Dungeon Difficulty rounds every scaled value to this unit. The default `0.5` rounds
+  `+0.11/s` Mana Regeneration down to `0`; with `0.01` the small steps survive. The setting is global and
+  also affects armor, health and the other scaled attributes (e.g. `+1.1` armor instead of `+1`).
+- Tested with Dungeon Difficulty 3.9.2 and Dungeon Difficulty Addition 2.4.2 on a Wizard Hat (+5 Max Mana,
+  +0.1/s): Power Level 1 gives +5 / +0.1/s, Power Level 2 gives +5.5 / +0.11/s, Power Level 5 gives +7 / +0.14/s.
+  Dungeon Difficulty Addition uses Power Level − 1 as the level, so Power Level 1 gives no bonus.
+- Weapons work the same way in the `weapons` list. Mana Cost is a percentage that is better when lower; scaling it
+  with `MULTIPLY_BASE` makes a −10 % item −15 % at level 5, so the floor `minManaCostPercent` matters more with it.
 
 ## Attribute icons
 

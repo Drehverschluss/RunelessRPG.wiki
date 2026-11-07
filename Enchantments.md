@@ -15,6 +15,11 @@ percentages, because +10 % of 20 base mana would be only +2.
 
 - All have a maximum level of **V** and are attribute modifiers (`add_value`), active in the armor slots or the main
   hand.
+- With **Apothic Enchanting** installed, its `config/apotheosis/enchantments.cfg` raises the maximum level like for
+  every other enchantment: IX for Manafused, Lucid, Cerulean and Resplendent, XI for Mana-Stabilized, Azure and
+  Inspired (the values per level stay the same, e.g. Lucid IX = +0.9/s per piece). Loot still stops at V
+  (`Max Loot Level`); the higher levels need a strong enchanting table. Set `Max Level` or `Forced Level Cap` there to
+  limit them.
 - Enchanting cost: the weight 5 enchantments use 1 + 11 per level (min) to 12 + 11 per level (max) and an anvil cost
   of 2; the weight 2 enchantments use 5 + 6 per level to 11 + 6 per level and an anvil cost of 4.
 - They do not exclude each other or other enchantments.

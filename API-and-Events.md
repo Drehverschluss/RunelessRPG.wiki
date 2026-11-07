@@ -117,7 +117,7 @@ const ManaCostEvent = Java.loadClass('com.drehverschluss.runelessrpg.api.ManaCos
 NativeEvents.onEvent(ManaCostEvent, event => {
   // Weapon skills cost nothing while the player is in the Nether
   if (event.getCategory().name() == 'WEAPON_SKILL'
-      && String(event.getPlayer().level().dimension().location()) == 'minecraft:the_nether') {
+      && String(event.getPlayer().getLevel().getDimension()) == 'minecraft:the_nether') {
     event.setCost(0)
   }
 })
@@ -136,4 +136,11 @@ NativeEvents.onEvent(ManaChangeEvent, event => {
 })
 ```
 
-The examples follow the `NativeEvents` signature of KubeJS 2101; check them against the KubeJS version of your pack.
+Both examples were tested with KubeJS 2101.7.2 (Rhino 2101.2.8):
+
+- Use KubeJS's own helpers on Minecraft objects, e.g. `getLevel().getDimension()`. In KubeJS `level` is a property,
+  so the vanilla call `player.level()` fails with "It is not a function".
+- An error inside a `ManaCostEvent` handler is thrown into the cost calculation, so the spell cast or the
+  `/runelessrpg cost` command fails with it. Test new handlers with `/runelessrpg cost <spell>`.
+- The `ManaChangeEvent` handler in `server_scripts` survives `/reload` and fires once afterwards (not twice).
+  Changes to `startup_scripts` need a game restart.

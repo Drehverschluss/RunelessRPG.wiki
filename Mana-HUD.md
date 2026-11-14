@@ -120,3 +120,8 @@ With the chat open, or in a container screen (inventory, chests …) with the mo
 the display or the number shows the current mana and the regeneration per second.
 
 ![Hover tooltip](https://raw.githubusercontent.com/Drehverschluss/RunelessRPG/main/docs/images/hud-tooltip.png)
+
+## Other HUD mods
+
+Another HUD mod can show the mana in its own bar and hide this display. The layer names and the API calls are on
+[API and events](API-and-Events#for-hud-mods).

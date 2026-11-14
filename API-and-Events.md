@@ -1,7 +1,8 @@
 # API and events
 
 RunelessRPG has a small API for other mods and scripts: one class with static methods (`RunelessApi`) and two events on
-the NeoForge event bus. Everything is in the package `com.drehverschluss.runelessrpg.api`.
+the NeoForge event bus. Everything is in the package `com.drehverschluss.runelessrpg.api`. HUD mods find the layer names
+under [For HUD mods](#for-hud-mods).
 
 ## RunelessApi
 
@@ -144,3 +145,76 @@ Both examples were tested with KubeJS 2101.7.2 (Rhino 2101.2.8):
   `/runelessrpg cost` command fails with it. Test new handlers with `/runelessrpg cost <spell>`.
 - The `ManaChangeEvent` handler in `server_scripts` survives `/reload` and fires once afterwards (not twice).
   Changes to `startup_scripts` need a game restart.
+
+## For HUD mods
+
+A HUD mod can show RunelessRPG's mana in its own bar and hide RunelessRPG's display. Everything needed is in the
+public API and in NeoForge's GUI layers; no internal class is required.
+
+### Reading the values
+
+On the client, use `RunelessApi` with the local player (`Minecraft.getInstance().player`):
+
+| Value | Call | Note |
+|---|---|---|
+| Current mana | `RunelessApi.getMana(player)` | Updated by the server; can be **negative** (see below) |
+| Max mana | `RunelessApi.getMaxMana(player)` | Synced attribute `runelessrpg:max_mana`; can be 0 |
+| Regeneration | `RunelessApi.getManaRegen(player)` | Mana per second; can be negative |
+| Cost of a spell | `RunelessApi.getCost(player, spell)` | `OptionalDouble`, empty for spells that cost no mana |
+
+- The values are only kept for the **local player**. For other players the client has no mana value (`getMana`
+  returns their max mana).
+- The server sends the mana on login, respawn, dimension change and after every change, so the values are correct
+  right after these.
+- Do not use classes outside `com.drehverschluss.runelessrpg.api` (for example `ClientManaState` or `ManaManager`).
+  They are internal and can change in any update.
+
+### Negative mana
+
+Mana can go below 0 with `manaMode = DEBT` or `DEBT_LIMIT` (server config) and with the potion Borrowed Power
+(default down to −50 % of max mana).
+Clamp the fill, e.g. `Math.clamp(mana / max, 0, 1)` with a check for `max <= 0`, and show the debt in another way
+if you want (RunelessRPG draws it in `debtColor`).
+
+### Hiding RunelessRPG's display
+
+RunelessRPG draws its display in two GUI layers:
+
+| Layer | Position | Draws |
+|---|---|---|
+| `runelessrpg:mana_bar_behind` | Below `minecraft:hotbar` | The bar, when it is drawn behind the hotbar and Miki's HUD (default) |
+| `runelessrpg:mana_bar_front` | Above `mikis_hud:stats` (with Miki's HUD) or above `minecraft:hotbar` | The bar, when it is drawn in front, and always the mana number |
+
+Cancel **both** layers to hide the display:
+
+```java
+import net.minecraft.resources.ResourceLocation;
+import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
+import net.neoforged.neoforge.common.NeoForge;
+
+public final class HideRunelessHud {
+    private static final ResourceLocation BEHIND = ResourceLocation.fromNamespaceAndPath("runelessrpg", "mana_bar_behind");
+    private static final ResourceLocation FRONT = ResourceLocation.fromNamespaceAndPath("runelessrpg", "mana_bar_front");
+
+    // Client only, e.g. from your client setup when ModList.get().isLoaded("runelessrpg")
+    public static void init() {
+        NeoForge.EVENT_BUS.addListener((RenderGuiLayerEvent.Pre event) -> {
+            if (event.getName().equals(BEHIND) || event.getName().equals(FRONT)) {
+                event.setCanceled(true);
+            }
+        });
+    }
+}
+```
+
+- The hover tooltip ([Mana HUD](Mana-HUD#tooltip)) is drawn by a screen event, not by these layers, so it can still
+  appear when the mouse is over the hidden display with the chat open. Players can switch everything off, tooltip
+  included, with `visible = false` in both `[hud]` and `[text]` of the client config (or right click on both elements
+  in the layout editor).
+- The flash on missing mana is part of the layers and is hidden with them.
+
+### Dependency
+
+Declare RunelessRPG as an optional client dependency (`type = "optional"`, `side = "CLIENT"` or `"BOTH"`), compile
+against its jar (`compileOnly`) and only touch RunelessRPG classes when `ModList.get().isLoaded("runelessrpg")` is
+true. The API exists since RunelessRPG 0.1.0.

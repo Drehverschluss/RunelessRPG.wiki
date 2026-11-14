@@ -31,6 +31,8 @@ the Miki anchors fall back to the hotbar.
   need a tag entry or a [per-spell cost](Datapacks-and-Tags#per-spell-costs).
 - **Gear from any mod** can carry the six attributes as normal attribute modifiers, see
   [Pack integration](Pack-Integration).
+- **HUD mods** can read the mana through the API and hide RunelessRPG's display, see
+  [For HUD mods](API-and-Events#for-hud-mods).
 - **Mobs** never pay mana and are not affected by Overcharge or leech, also when they cast Spell Engine spells.
 - **Mixins**: RunelessRPG uses no `@Overwrite` and no `@Redirect`; it wraps Spell Engine and vanilla calls, so other
   mods can still wrap or cancel them.

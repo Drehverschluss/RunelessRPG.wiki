@@ -44,6 +44,19 @@ No. Only players pay, and only for active spells they cast themselves.
 **Do arrows still get used?**
 Yes. Only rune costs are replaced; bow skills cost mana and their arrows.
 
+**Why does Frostbolt cost 3.5 and Arcane Beam 20, not the tier value?**
+RunelessRPG ships built-in factors for seven RPG Series spells to balance the wizard schools. `/runelessrpg cost`
+shows them with the source `BUILTIN`. A datapack can change or turn them off, see
+[Spell costs](Spell-Costs#built-in-costs-for-the-rpg-series).
+
+**Why does my second Potion of Mana restore so little?**
+Every Potion of Mana gives Mana Sickness for 20 seconds; while it lasts, a potion restores only a quarter. Milk does not
+remove it. See [Potions](Potions#mana-sickness).
+
+**Why does my Mana Leech stop at about 2.5 mana per second?**
+Weapon leech is limited per second (`manaLeechMaxPerSecond`). Spell Mana Leech has no limit. See
+[Overcharge and leech](Overcharge-and-Leech#mana-leech).
+
 **Why is my channeled spell cheaper than its tooltip says?**
 In `DRAIN` mode the tooltip shows the cost of the full channel; stopping early pays only the ticks you channeled.
 

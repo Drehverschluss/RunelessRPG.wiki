@@ -16,13 +16,16 @@ Each spell gets a **category**. The first rule that matches decides:
 |---|---|---|
 | 1 | Not an active spell | not handled (Spell Engine costs apply) |
 | 2 | In `#runelessrpg:cost/free` | **free**: no mana, no runes |
-| 3 | Has a value from a [datapack](Datapacks-and-Tags) | that value, always (even if its category is switched off) |
+| 3 | Has a fixed cost from a [datapack](Datapacks-and-Tags) (`"costs"`) | that value, always (even if its category is switched off) |
 | 4 | In `#runelessrpg:cost/item_abilities` | item ability |
 | 5 | In `#runelessrpg:cost/weapon_skills` | weapon skill |
 | 6 | In `#runelessrpg:cost/class_skills` | class skill |
 | 7 | In `#runelessrpg:cost/spells` | spell |
 | 8 | Its Spell Engine cost item is a rune (an item in `#runes:runes`, or a tag that contains runes) | spell |
 | 9 | Anything else | not handled |
+
+A **factor** from a datapack (`"factors"`, see below) does not decide the category; it only scales the tier cost of a
+spell that is handled by rules 4 to 8.
 
 A category that is switched off in the config (`spellsEnabled = false` and so on) is **not handled**: Spell Engine asks
 for runes again. To make a spell free, put it into `#runelessrpg:cost/free` instead.
@@ -47,10 +50,52 @@ category:
 | 5 and higher | 18 | 18 | 13.5 | 9 |
 
 Higher tiers use the last value of the table, negative tiers the first. Item abilities are off by default
-(multiplier 1.0 when switched on). A [datapack value](Datapacks-and-Tags) replaces table and multiplier.
+(multiplier 1.0 when switched on). A fixed [datapack value](Datapacks-and-Tags) replaces table and multiplier; a datapack
+factor multiplies the tier cost:
 
-`/runelessrpg report` writes all spells with category, tier and base cost to a file; `/runelessrpg cost <spell>` shows
-the full calculation for one spell. See [[Commands]].
+```
+base cost = tierCosts[tier] × factor × category multiplier      (factor 1 without one)
+```
+
+`/runelessrpg report` writes all spells with category, tier, base cost and its calculation to a file;
+`/runelessrpg cost <spell>` shows the full calculation for one spell. See [[Commands]].
+
+### Built-in costs for the RPG Series
+
+With the tier table alone, the fast staff spells (Frostbolt, Lightning Bolt) and the cheap channeled spells (Arcane
+Missile, Fire Breath …) let the four wizard schools run out of mana at very different rates: in my measurements Frost
+and Lightning spent 44–55 percentage points more of the fight without mana than Arcane. RunelessRPG therefore ships
+factors for seven spells:
+
+| Spell | Tier | Tier table | Factor | Built-in cost | Why |
+|---|---|---|---|---|---|
+| `wizards:frostbolt` | 1 | 5 | × 0.7 | **3.5** | fast staff spell (cast time 1.1 s instead of 1.5 s) |
+| `stormcaller:lightning_bolt` | 1 | 5 | × 0.7 | **3.5** | the same for Stormcaller's Lightning Bolt |
+| `wizards:arcane_missile` | 2 | 7 | × 1.5 | **10.5** | channeled; Arcane depends on it, so × 1.5 instead of × 2 |
+| `wizards:fire_breath` | 2 | 7 | × 2 | **14** | channeled |
+| `wizards:arcane_beam` | 3 | 10 | × 2 | **20** | channeled |
+| `wizards:fire_storm` | 3 | 10 | × 2 | **20** | channeled |
+| `wizards:frost_blizzard` | 4 | 14 | × 2 | **28** | channeled |
+
+With these values the gap between the schools in time without mana drops to 18–28 points; every school still runs out
+of mana early in the game.
+
+- They are factors, not fixed values: they follow `tierCosts`, the category multiplier (`spellsMultiplier`) and
+  `spellsEnabled = false` like every other spell.
+- The file is `data/runelessrpg/runelessrpg/spell_costs/rpg_series.json`. Spells that are not installed (for example
+  without Stormcaller) are skipped without a message.
+- `/runelessrpg cost` and the cost report show them with the source `BUILTIN` and the calculation, for example
+  `tier 1: 5 × 0.7 = 3.5 (BUILTIN)`.
+
+**Changing them in a pack:**
+
+- **One spell:** put the spell into a spell cost file of your own datapack, as a factor or as a fixed cost. Datapacks
+  are loaded after the mods, so your value wins.
+- **All of them:** a datapack file with the same path, `data/runelessrpg/runelessrpg/spell_costs/rpg_series.json`,
+  replaces the built-in file. `{"costs": {}}` turns all seven off (they use the tier table again); a copy without some
+  entries turns off only those.
+
+See [Datapacks and tags](Datapacks-and-Tags#per-spell-costs) for the format.
 
 ## Final cost
 

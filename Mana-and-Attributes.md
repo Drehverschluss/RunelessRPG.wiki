@@ -63,7 +63,7 @@ Mana only goes below 0 when a spell is paid in a debt mode (`manaMode = DEBT` or
 | Source | How |
 |---|---|
 | Regeneration | Always, `runelessrpg:mana_regen` per second |
-| [Potion of Mana](Potions) | 25 % / 50 % of max mana at once |
-| [Mana Leech, Spell Mana Leech](Overcharge-and-Leech) | Part of the damage you deal |
+| [Potion of Mana](Potions) | 25 % / 50 % of max mana at once; a quarter of that during Mana Sickness |
+| [Mana Leech, Spell Mana Leech](Overcharge-and-Leech) | Part of the damage you deal (weapon leech at most 2.5 per second); from gear, affixes and the loot enchantments [Mana-Thirsty and Resonant](Enchantments#leech-enchantments-loot-only) |
 | Respawn | Full |
 | Commands and other mods | `/runelessrpg mana`, [RunelessApi](API-and-Events) |

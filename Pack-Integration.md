@@ -111,9 +111,18 @@ change only; RunelessRPG does not need to know about it.
 - **Mana Cost floor**: reductions from enchantments, affixes, Magical Stability and Spell Infinity add up quickly. The
   floor (`minManaCostPercent`, 50 %) keeps spells from becoming free; lower it with care.
 - **Leech**: keep Spell Mana Leech lower than Mana Leech; spells hit harder and more often. The bundled affixes use
-  about half.
+  about half. Weapon damage grows a lot late in the game, so weapon leech is limited to `manaLeechMaxPerSecond` (2.5,
+  about what all skills of a class need after their cooldowns). The loot enchantments stack with the affixes; turn
+  them off in `[mana_leech]` if your pack has enough leech already.
 - **Class skills and weapon skills** cost less (×0.75 and ×0.5) because they are used often and next to normal
   attacks.
-- **Channeled spells** cost the same total as other spells of their tier, spread over the channel.
+- **Channeled spells** cost the total of their tier, spread over the channel. Because they deal much more damage per
+  mana than single casts, the RPG Series channels get a built-in factor (× 1.5 or × 2), and the fast Frostbolt and
+  Lightning Bolt × 0.7, see [Spell costs](Spell-Costs#built-in-costs-for-the-rpg-series). Packs with other spell mods
+  can do the same with `"factors"` in a spell cost file.
+- **Potions**: Mana Sickness (20 s, 25 %) keeps Potions of Mana from refilling the pool again and again; lower
+  `manaSicknessRestorePercent` to 0 for a hard cooldown, or `manaSicknessSeconds` to 0 to turn it off.
+- **Borrowed Power** hurts in percent of max health (`backlashMode = PERCENT_MAX_HEALTH`), so it stays a real price
+  late in the game.
 - Use `/runelessrpg report` to get an overview of all costs and `/runelessrpg cost <spell> <player>` to check a single
   player.

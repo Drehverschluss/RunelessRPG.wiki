@@ -30,6 +30,11 @@ affixes with weight 25 and quality 0.1, and use `add_value`.
 
 Max Mana and Mana Regeneration are per armor piece. Only the five standard rarities have values; see below for more.
 
+Mana Leech and Spell Mana Leech add up with the loot enchantments
+[Mana-Thirsty and Resonant](Enchantments#leech-enchantments-loot-only) (for example Siphoning +4 % and Mana-Thirsty III
++3.5 % = 7.5 %). Weapon leech is limited per second (`manaLeechMaxPerSecond`), whatever its sources. Packs that want
+only the affixes turn the enchantments off in the server config.
+
 ## The affix type `runelessrpg:attribute`
 
 Apotheosis has no loot category for spell weapons: staffs and wands fall into `apotheosis:melee_weapon` because of their

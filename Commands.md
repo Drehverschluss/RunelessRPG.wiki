@@ -26,7 +26,7 @@ Dev: 10.0 / 20.0 Mana
 ```
 /runelessrpg cost wizards:fireball
 wizards:fireball: category SPELL, source RUNE, tier 0
-Base cost: 4
+Base cost: tier 0: 4 (RUNE)
 Dev: Mana Cost 100% (floor 50%, used 100%), Overcharge 0%
 Cost: 4
 Spell Infinity on the held item: No (mode REDUCE_COST), lower limit of Mana Cost 50%
@@ -38,10 +38,10 @@ For channeled spells one more line shows the channel:
 
 ```
 /runelessrpg cost wizards:arcane_beam
-wizards:arcane_beam: category SPELL, source RUNE, tier 3
-Base cost: 10
+wizards:arcane_beam: category SPELL, source BUILTIN, tier 3
+Base cost: tier 3: 10 × 2 = 20 (BUILTIN)
 ...
-Channel: 25 ticks, 0.4 per tick, mode DRAIN, start share 0%
+Channel: 25 ticks, 0.8 per tick, mode DRAIN, start share 0%
 ...
 ```
 
@@ -50,7 +50,21 @@ Class skills show their multiplier in the base cost:
 ```
 /runelessrpg cost rogues:throw
 rogues:throw: category CLASS_SKILL, source TAG, tier 2
-Base cost: 5.25
+Base cost: tier 2: 7 × 0.75 = 5.25 (TAG)
+...
+```
+
+Spells with a built-in factor (see [Spell costs](Spell-Costs#built-in-costs-for-the-rpg-series)) or a datapack value:
+
+```
+/runelessrpg cost wizards:frostbolt
+wizards:frostbolt: category SPELL, source BUILTIN, tier 1
+Base cost: tier 1: 5 × 0.7 = 3.5 (BUILTIN)
+...
+
+/runelessrpg cost wizards:fireball      (with a fixed cost of 6 from a datapack)
+wizards:fireball: category SPELL, source DATAPACK, tier 0
+Base cost: 6 (DATAPACK)
 ...
 ```
 
@@ -65,7 +79,7 @@ Does not cost mana (Spell Engine costs apply)
 | Line | Meaning |
 |---|---|
 | category, source, tier | Result of the category detection, see [Spell costs](Spell-Costs#which-spells-cost-mana) |
-| Base cost | Tier table × category multiplier, or the datapack value |
+| Base cost | Tier cost × factor × category multiplier (factor and multiplier only shown when not 1), or a fixed datapack value; the source in brackets |
 | Mana Cost … (floor …, used …) | The player's Mana Cost attribute, the floor, and the value used (the larger one) |
 | Cost | Final cost for this player (total for a full channel) |
 | Spell Infinity | Whether the held item has Spell Infinity, its mode, and the floor that applies right now |

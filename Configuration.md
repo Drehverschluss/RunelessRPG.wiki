@@ -74,8 +74,11 @@ A disabled category is left to Spell Engine (runes again); see [Spell costs](Spe
 | Option | Default | Range | Meaning |
 |---|---|---|---|
 | `manaLeechExtraTargetPercent` | 25.0 | 0 – 100 | Weapon leech: share for every further target in the same tick (0 = first target only) |
+| `manaLeechMaxPerSecond` | 2.5 | 0 – 100000 | Weapon leech: at most this much mana per second from all sources together, up to one second stored for a single hit (0 = no limit). Spell leech has no limit |
 | `spellManaLeechExtraTargetPercent` | 25.0 | 0 – 100 | Spell leech: share for every further target in the same tick |
 | `leechCapAtTargetHealth` | true | | Count at most the target's health + absorption before the hit (no mana from overkill) |
+| `manaLeechEnchantmentEnabled` | true | | Mana-Thirsty works; `false` = no effect, also on existing items, and removed from new loot |
+| `spellManaLeechEnchantmentEnabled` | true | | The same for Resonant |
 
 ### `[spell_infinity]`
 
@@ -90,13 +93,18 @@ A disabled category is left to Spell Engine (runes again); see [Spell costs](Spe
 | Option | Default | Range | Meaning |
 |---|---|---|---|
 | `manaPotionPercentPerLevel` | 25.0 | 0 – 1000 | Mana Restoration: percent of max mana per level |
+| `manaSicknessSeconds` | 20 | 0 – 86400 | Mana Sickness after every mana restoration, in seconds (0 = off) |
+| `manaSicknessRestorePercent` | 25.0 | 0 – 100 | During Mana Sickness a restoration gives this percentage of its normal amount |
 | `magicalStabilityManaCost` | 0.15 | 0 – 10 | Magical Stability: `mana_cost` −this value per level |
 | `magicalStabilityDurationSeconds` | 180 | 1 – 86400 | Duration of the Potion of Magical Stability |
 | `longMagicalStabilityDurationSeconds` | 480 | 1 – 86400 | Duration of the long Potion of Magical Stability |
 | `borrowedPowerDurationSeconds` | 30 | 1 – 86400 | Duration of the Potion of Borrowed Power |
 | `borrowedPowerDebtPercent` | 50.0 | 0 – 1000 | Borrowed Power: spells may take mana down to −(this % of max mana) |
-| `backlashDamagePer10Percent` | 2.0 | 0 – 1000 | Backlash damage per 10 % of max mana in debt |
-| `backlashMaxDamage` | 10.0 | 0 – 100000 | Maximum backlash damage |
+| `backlashMode` | `PERCENT_MAX_HEALTH` | `PERCENT_MAX_HEALTH`, `FLAT` | How the Borrowed Power backlash is calculated (configs from before 0.2.0 get `PERCENT_MAX_HEALTH` automatically) |
+| `backlashHealthPercentPer10Percent` | 10.0 | 0 – 1000 | `PERCENT_MAX_HEALTH`: percent of max health per 10 % of max mana in debt |
+| `backlashMaxHealthPercent` | 50.0 | 0 – 10000 | `PERCENT_MAX_HEALTH`: maximum backlash in percent of max health |
+| `backlashDamagePer10Percent` | 2.0 | 0 – 1000 | `FLAT`: backlash damage per 10 % of max mana in debt |
+| `backlashMaxDamage` | 10.0 | 0 – 100000 | `FLAT`: maximum backlash damage |
 
 ## Common: `runelessrpg-common.toml`
 

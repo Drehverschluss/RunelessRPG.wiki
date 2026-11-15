@@ -41,6 +41,12 @@ mana = damage dealt × Mana Leech × share
   `arrow`, `trident`) and not a spell damage type (`#spell_power:all`). Thorns, fire, explosions and similar damage
   never count.
 - Physical skills (Whirlwind, Power Shot …) count when they deal one of these damage types.
+- **Limit per second:** weapon leech gives at most `manaLeechMaxPerSecond` mana per second (default **2.5**, 0 = no
+  limit). It counts all sources of the attribute together (affixes, Mana-Thirsty, gear). Up to one second of it is
+  stored, so a single big hit after a pause still gives up to 2.5; in a long fight the result is at most 2.5 per
+  second. It is counted in game ticks (20 per second, so `/tick rate` changes it like regeneration and cooldowns) and
+  applied last, after the share for further targets and the overkill limit. Reason: weapon damage grows a lot late in
+  the game; without a limit, a few percent of leech cover the mana of every skill several times over.
 
 ## Spell Mana Leech
 
@@ -49,6 +55,8 @@ attribute because spell damage is usually much higher than weapon damage; give i
 
 - Counts only magic damage (`#spell_power:all`) of an **active** spell the player cast himself, hitting directly.
 - Each tick of a channeled spell is a direct hit.
+- No limit per second: in my measurements 3 % Spell Mana Leech covered only 7–68 % of what a wizard was missing late
+  in the game.
 
 ## What counts
 
@@ -78,4 +86,11 @@ attribute because spell damage is usually much higher than weapon damage; give i
   never from hitting yourself.
 - Leech never fills above max mana and pays debt back first.
 
-There is no enchantment for leech; it comes from gear, affixes or other mods.
+## Sources
+
+- The loot-only enchantments [Mana-Thirsty and Resonant](Enchantments#leech-enchantments-loot-only)
+  (+1.5 / 2.5 / 3.5 % Mana Leech, +1 / 2 / 3 % Spell Mana Leech).
+- With Apotheosis, the [affixes](Apotheosis-Affixes) on weapons and spell weapons.
+- Gear of other mods or of the pack (normal attribute modifiers, see [Pack integration](Pack-Integration)).
+
+All sources add up.

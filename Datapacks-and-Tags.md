@@ -41,35 +41,82 @@ A spell that is in two category tags uses the first match (item abilities, weapo
 
 ## Per-spell costs
 
-A datapack can give single spells a fixed **base cost**. It replaces the tier table and the category multiplier and
-applies even if the spell's category is switched off; player attributes (Mana Cost, Overcharge) still apply.
+A datapack can give single spells a **fixed base cost** or a **factor** on their tier cost. Player attributes (Mana
+Cost, Overcharge) apply to both.
 
 - Path: `data/<namespace>/runelessrpg/spell_costs/<any name>.json`
-- Format: an object `costs` with spell id → base cost (a number ≥ 0)
+- `costs`: spell id → fixed base cost (a number ≥ 0). It replaces the tier table and the category multiplier and
+  applies even if the spell's category is switched off.
+- `factors`: spell id → factor (a number ≥ 0). Base cost = tier cost × factor × category multiplier. The spell keeps
+  its category: the factor follows `tierCosts`, the multiplier and turning the category off.
 
 ```json
 {
   "costs": {
     "wizards:fireball": 6,
-    "wizards:frostbolt": 3.5,
     "archers:power_shot": 0
+  },
+  "factors": {
+    "wizards:frostbolt": 0.7,
+    "wizards:arcane_beam": 2
   }
 }
 ```
 
-- Files are applied in datapack order; a later pack overrides the value of an earlier one.
+**Which value wins:**
+
+- **Same path:** if several packs contain a file with the same path, only the one from the highest pack counts (like
+  recipes or loot tables). That is how a pack replaces or turns off the built-in file
+  `data/runelessrpg/runelessrpg/spell_costs/rpg_series.json`, see
+  [Spell costs](Spell-Costs#built-in-costs-for-the-rpg-series).
+- **Different files** are merged: first in pack order (vanilla, then the mods, then the world's datapacks, KubeJS and
+  similar), inside a pack by file name. For the same spell the later entry wins, fixed cost or factor.
+- Inside one file a fixed cost wins over a factor for the same spell.
 - Entries for spells that are not installed are skipped without a message, so one file can cover optional mods.
 - Invalid entries (negative values, invalid ids) are skipped with a warning in the log.
 - A cost of 0 keeps the spell handled by RunelessRPG (no runes) without costing mana.
 
-Other mod authors can ship such a file with their mod to give their spells a mana cost.
+Example: turn off the built-in factors and give Frostbolt your own fixed cost.
+
+`data/runelessrpg/runelessrpg/spell_costs/rpg_series.json`
+
+```json
+{
+  "costs": {}
+}
+```
+
+`data/mypack/runelessrpg/spell_costs/costs.json`
+
+```json
+{
+  "costs": { "wizards:frostbolt": 4 }
+}
+```
+
+Other mod authors can ship such a file with their mod to give their spells a mana cost. Use your own file name: a file
+with the same path as one from another mod replaces it.
 
 ## Item tags
 
 | Tag | Bundled content | Used by |
 |---|---|---|
 | `#runelessrpg:enchantable/armor` | `#minecraft:enchantable/armor` (optional) | Armor enchantments |
-| `#runelessrpg:enchantable/magic_weapon` | `#spell_power:enchantable/haste` (optional) | Spell weapon enchantments, spell weapon affixes (and excluded from the Mana Leech affix) |
+| `#runelessrpg:enchantable/magic_weapon` | `#spell_power:enchantable/haste` (optional) | Spell weapon enchantments (also Resonant), spell weapon affixes (and excluded from the Mana Leech affix) |
+| `#runelessrpg:enchantable/weapon` | `#minecraft:swords`, `#minecraft:axes`, `#minecraft:enchantable/mace`, `#minecraft:enchantable/bow`, `#minecraft:enchantable/crossbow`, `#minecraft:enchantable/trident`, **minus** `#runelessrpg:enchantable/magic_weapon` | Mana-Thirsty |
+
+Tags are merged, but NeoForge tags can also take entries out with a `"remove"` list (ids or `#tags`), without
+`"replace": true`. `#runelessrpg:enchantable/weapon` uses it to keep spell weapons out, even if a pack puts a staff into
+`#minecraft:swords`. Example: no Mana-Thirsty on tridents.
+
+`data/runelessrpg/tags/item/enchantable/weapon.json`
+
+```json
+{
+  "values": [],
+  "remove": [ "#minecraft:enchantable/trident" ]
+}
+```
 
 ## Damage type tags
 
@@ -88,13 +135,16 @@ The damage type `runelessrpg:mana_backlash` (Borrowed Power) is added to `#minec
 
 ## Enchantment tags
 
-All seven enchantments are in `#minecraft:non_treasure`, see [[Enchantments]].
+The seven mana enchantments are in `#minecraft:non_treasure`, the two leech enchantments (Mana-Thirsty, Resonant)
+only in `#minecraft:on_random_loot`, see [[Enchantments]].
 
 ## Other data
 
 | Path | Content |
 |---|---|
-| `data/runelessrpg/enchantment/*.json` | The seven enchantments (vanilla format) |
+| `data/runelessrpg/enchantment/*.json` | The nine enchantments (vanilla format) |
+| `data/runelessrpg/runelessrpg/spell_costs/rpg_series.json` | Built-in cost factors for the RPG Series, see [Spell costs](Spell-Costs#built-in-costs-for-the-rpg-series) |
+| `data/runelessrpg/loot_modifiers/remove_disabled_enchantments.json` | Global loot modifier that removes turned-off leech enchantments from new loot |
 | `data/runelessrpg/affixes/**/*.json` | The six Apotheosis affixes, only loaded with Apotheosis, see [Apotheosis affixes](Apotheosis-Affixes) |
 | `data/runelessrpg/damage_type/mana_backlash.json` | Damage type of the Borrowed Power backlash |
 
@@ -105,19 +155,23 @@ base cost. It is written when the server starts, after every `/reload` and with 
 
 ```json
 {
-  "note": "Base costs without player attributes (mana_cost, overcharge). Generated by RunelessRPG.",
+  "note": "Base costs without player attributes (mana_cost, overcharge). calculation = tier cost × factor × category multiplier, or a fixed value. Generated by RunelessRPG.",
   "spells": [
     {
       "id": "wizards:arcane_beam",
       "mod": "wizards",
       "type": "ACTIVE",
       "category": "SPELL",
-      "source": "RUNE",
+      "source": "BUILTIN",
       "tier": 3,
       "cast": "CHANNEL",
       "channelTicks": 25,
-      "baseCost": 10.0,
-      "baseCostPerTick": 0.4
+      "baseCost": 20.0,
+      "tierCost": 10.0,
+      "factor": 2.0,
+      "multiplier": 1.0,
+      "calculation": "10 × 2 = 20",
+      "baseCostPerTick": 0.8
     }
   ]
 }
@@ -127,8 +181,10 @@ base cost. It is written when the server starts, after every `/reload` and with 
 |---|---|
 | `type` | `ACTIVE` or `PASSIVE` |
 | `category` | `NONE`, `FREE`, `SPELL`, `CLASS_SKILL`, `WEAPON_SKILL`, `ITEM_ABILITY` |
-| `source` | Where the decision came from: `TAG`, `RUNE` (rune cost item), `DATAPACK`, `FREE`, `NONE` |
+| `source` | Where the decision came from: `TAG`, `RUNE` (rune cost item), `DATAPACK` (fixed cost or factor from a datapack), `BUILTIN` (fixed cost or factor from RunelessRPG's own data), `FREE`, `NONE` |
 | `cast` | `INSTANT`, `CASTING`, `CHANNEL`, `CHARGED`, or `PASSIVE` |
 | `channelTicks` | Number of channel ticks (0 for other spells) |
 | `baseCost` | Base cost before player attributes |
+| `tierCost`, `factor`, `multiplier` | Only for spells that cost mana and have no fixed cost: the parts of the base cost |
+| `calculation` | Only for spells that cost mana: the calculation as text, e.g. `5 × 0.7 = 3.5`, or the fixed value |
 | `baseCostPerTick` | Only for channeled spells: base cost per channel tick |

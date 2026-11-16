@@ -26,14 +26,48 @@ and a lingering potion with eight arrows in the crafting grid for tipped arrows.
 Potion ids: `runelessrpg:mana`, `runelessrpg:strong_mana`, `runelessrpg:magical_stability`,
 `runelessrpg:long_magical_stability`, `runelessrpg:borrowed_power`.
 
+## Tooltips
+
+Since 0.2.1 the tooltip of a potion, splash potion, lingering potion or tipped arrow explains its RunelessRPG effect
+in up to two gray lines right below the effect line. They are always visible, also in the creative inventory and in
+JEI.
+
+![Borrowed Power tooltip](https://raw.githubusercontent.com/Drehverschluss/RunelessRPG/main/docs/images/tooltip-potion-borrowed-power.png)
+
+| Effect | Lines (default config) |
+|---|---|
+| Mana Restoration | "Restores 25% of max mana, debt first." (splash: "up to 25%", arrow: "On hit: …"), then "Then Mana Sickness for 20 s: further mana potions work at 25%." Lingering: "Restores 5% of max mana each second in the cloud, debt first." and "Causes no Mana Sickness and is not weakened by it." |
+| Magical Stability | "Mana cost still never drops below 50%." (the "When Applied" line below shows the −15 % itself) |
+| Borrowed Power | "Cast spells into debt, down to -50% of max mana." and "Still in debt when it ends: lose 10% max health per 10% debt (max 50%)." With `backlashMode = "FLAT"`: "lose 2 health per 10% debt (max 10)." |
+
+- The numbers come from the server config (`[potions]`, and `minManaCostPercent` from `[casting]`). The server sends
+  them on login and again whenever the config file changes, so the tooltips follow a config reload without
+  reconnecting.
+- Lines for switched-off values are left out: no Mana Sickness line with `manaSicknessSeconds = 0`, no backlash line
+  when its values are 0. With `manaSicknessRestorePercent = 0` the line says that further potions do nothing.
+- Effect description mods such as Just Enough Effect Descriptions (JEED) show a longer description from the keys
+  `effect.runelessrpg.<id>.description` (all four effects, English and German). These texts mention the default
+  values; packs with other values can change them with a resource pack.
+
 ### Mana Restoration
 
 - Restores (level × `manaPotionPercentPerLevel`) % of max mana, default 25 % per level.
 - Pays debt back first and never fills above max mana.
-- Every restoration gives [Mana Sickness](#mana-sickness).
-- Splash potions restore less at the edge of the splash, exactly like Instant Health; lingering clouds and tipped arrows
-  work like their vanilla counterparts.
+- Every restoration gives [Mana Sickness](#mana-sickness), except lingering clouds.
+- Splash potions restore less at the edge of the splash, exactly like Instant Health. A tipped arrow restores the full
+  amount to the player it hits.
 - Only players have mana; other entities are not affected.
+
+#### Lingering Potion of Mana
+
+The gentle group potion: a little mana over a few seconds, without the cooldown.
+
+- The cloud applies its effect once per second to every player inside. Each application restores
+  (level × `lingeringManaPercentPerLevel`) % of max mana, default **5 %** for Mana I and **10 %** for Mana II, debt first.
+- It **causes no Mana Sickness and is not weakened by it**: a player who just drank a Potion of Mana still gets the full
+  5 % per second, and the cloud does not renew the sickness.
+- The cloud shrinks with every application (vanilla behavior). One player alone gets about five applications (about
+  25 % / 50 % in total); every other player or mob in the cloud uses it up faster, so a group shares it.
 
 ![Potion tooltip](https://raw.githubusercontent.com/Drehverschluss/RunelessRPG/main/docs/images/tooltip-potion-mana.png)
 
@@ -42,12 +76,11 @@ Potion ids: `runelessrpg:mana`, `runelessrpg:strong_mana`, `runelessrpg:magical_
 A cooldown for Potions of Mana, so splash potions and stacks of potions cannot refill the pool again and again.
 
 - Every mana restoration gives Mana Sickness for `manaSicknessSeconds` (default **20 s**), or renews it to the full
-  duration: drinking, a splash potion, each application of a lingering cloud and a tipped arrow alike.
+  duration: drinking, a splash potion and a tipped arrow alike. Lingering clouds are the exception (see
+  [Lingering Potion of Mana](#lingering-potion-of-mana)).
 - During Mana Sickness a mana restoration gives only `manaSicknessRestorePercent` (default **25 %**) of its normal
   amount. That reduced amount still pays debt back first. Example with 182 max mana: a Potion of Mana II restores 91,
   a second one right after it 22.75.
-- A lingering cloud of Mana II gives 25 % of max mana at its first touch, then 6.25 % per further application (without
-  Mana Sickness it would give up to 150 %).
 - **Milk and totems do not remove it**, otherwise a bucket of milk would skip the cooldown. Death removes it, and so
   does `/effect clear`.
 - Only Potions of Mana cause it; Magical Stability and Borrowed Power do not.
@@ -92,6 +125,7 @@ Values are in the server config `[potions]`, the brewing ingredients in the comm
 | File | Option | Default |
 |---|---|---|
 | `runelessrpg-server.toml` | `manaPotionPercentPerLevel` | 25.0 |
+| | `lingeringManaPercentPerLevel` | 5.0 |
 | | `manaSicknessSeconds` | 20 |
 | | `manaSicknessRestorePercent` | 25.0 |
 | | `magicalStabilityManaCost` | 0.15 |

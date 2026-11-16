@@ -93,7 +93,8 @@ A disabled category is left to Spell Engine (runes again); see [Spell costs](Spe
 | Option | Default | Range | Meaning |
 |---|---|---|---|
 | `manaPotionPercentPerLevel` | 25.0 | 0 – 1000 | Mana Restoration: percent of max mana per level |
-| `manaSicknessSeconds` | 20 | 0 – 86400 | Mana Sickness after every mana restoration, in seconds (0 = off) |
+| `lingeringManaPercentPerLevel` | 5.0 | 0 – 1000 | Lingering cloud of Mana: percent of max mana per level and second; no Mana Sickness (since 0.2.1) |
+| `manaSicknessSeconds` | 20 | 0 – 86400 | Mana Sickness after every mana restoration except lingering clouds, in seconds (0 = off) |
 | `manaSicknessRestorePercent` | 25.0 | 0 – 100 | During Mana Sickness a restoration gives this percentage of its normal amount |
 | `magicalStabilityManaCost` | 0.15 | 0 – 10 | Magical Stability: `mana_cost` −this value per level |
 | `magicalStabilityDurationSeconds` | 180 | 1 – 86400 | Duration of the Potion of Magical Stability |

@@ -18,6 +18,7 @@ RunelessRPG must be installed on the **server and every client**.
 | Miki's Fantasy HUD | 1.0.8 | The mana display docks at its diamonds and level box; styles `MIKI_DIAMOND` and `MIKI_BAND`; follows its scaling |
 | Apotheosis (with Apothic Attributes, Placebo) | 8.9.0 (2.11.0, 9.9.4) | Six affixes and the affix type `runelessrpg:attribute`, see [Apotheosis affixes](Apotheosis-Affixes). Declared as Apotheosis 8.9.0 or newer |
 | Gearscope | 0.3.0 | Shows the attribute icons |
+| Just Enough Effect Descriptions (JEED) | 2.3.6 (with JEI 19.70) | Shows descriptions of the four RunelessRPG effects (`effect.runelessrpg.<id>.description`) |
 | Runes | 1.3.2 | Rune costs are recognized through its tag `#runes:runes` |
 | RPG Series class mods (Wizards, Paladins & Priests, Rogues & Warriors, Archers) | 3.1.3 | Their spells and skills cost mana; class skills through the bundled tags |
 | Archers Expansion, Bards RPG, Berserker RPG, Forcemaster RPG, More RPG Library, Relics, More Relics, `lne_*` add-ons | – | Listed in the bundled cost tags (optional entries); not tested in game |

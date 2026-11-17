@@ -15,6 +15,9 @@ and a lingering potion with eight arrows in the crafting grid for tipped arrows.
 | Potion of Magical Stability | Magical Stability: **−15 % Mana Cost** | 3:00 | Potion of Mana + Amethyst Shard |
 | Potion of Magical Stability (long) | Magical Stability | 8:00 | Potion of Magical Stability + Redstone |
 | Potion of Borrowed Power | Borrowed Power: cast into debt down to **−50 % of max mana** | 0:30 | Potion of Mana + Fermented Spider Eye |
+| Potion of Mana Harvest | Mana Harvest I: killed monsters drop [mana orbs](Mana-Orbs) (**50 %**), boss hits **10 %** | 3:00 | Potion of Mana + Rabbit's Foot |
+| Potion of Mana Harvest (long) | Mana Harvest I | 8:00 | Potion of Mana Harvest + Redstone |
+| Potion of Mana Harvest II | Mana Harvest II: **100 %** per kill, boss hits **20 %** | 1:30 | Potion of Mana Harvest + Glowstone Dust |
 
 | Effect | Id | Kind |
 |---|---|---|
@@ -22,9 +25,11 @@ and a lingering potion with eight arrows in the crafting grid for tipped arrows.
 | Magical Stability | `runelessrpg:magical_stability` | beneficial |
 | Borrowed Power | `runelessrpg:borrowed_power` | neutral |
 | Mana Sickness | `runelessrpg:mana_sickness` | harmful, no particles |
+| Mana Harvest | `runelessrpg:mana_harvest` | beneficial (since 0.3.0) |
 
 Potion ids: `runelessrpg:mana`, `runelessrpg:strong_mana`, `runelessrpg:magical_stability`,
-`runelessrpg:long_magical_stability`, `runelessrpg:borrowed_power`.
+`runelessrpg:long_magical_stability`, `runelessrpg:borrowed_power`, `runelessrpg:mana_harvest`,
+`runelessrpg:long_mana_harvest`, `runelessrpg:strong_mana_harvest`.
 
 ## Tooltips
 
@@ -39,6 +44,7 @@ JEI.
 | Mana Restoration | "Restores 25% of max mana, debt first." (splash: "up to 25%", arrow: "On hit: …"), then "Then Mana Sickness for 20 s: further mana potions work at 25%." Lingering: "Restores 5% of max mana each second in the cloud, debt first." and "Causes no Mana Sickness and is not weakened by it." |
 | Magical Stability | "Mana cost still never drops below 50%." (the "When Applied" line below shows the −15 % itself) |
 | Borrowed Power | "Cast spells into debt, down to -50% of max mana." and "Still in debt when it ends: lose 10% max health per 10% debt (max 50%)." With `backlashMode = "FLAT"`: "lose 2 health per 10% debt (max 10)." |
+| Mana Harvest | "Killed monsters drop a mana orb (50% chance, 3% of max mana)." and "Bosses: 10% chance per hit, at most one orb every 3 s." (II: 100 % and 20 %) |
 
 - The numbers come from the server config (`[potions]`, and `minManaCostPercent` from `[casting]`). The server sends
   them on login and again whenever the config file changes, so the tooltips follow a config reload without
@@ -46,7 +52,7 @@ JEI.
 - Lines for switched-off values are left out: no Mana Sickness line with `manaSicknessSeconds = 0`, no backlash line
   when its values are 0. With `manaSicknessRestorePercent = 0` the line says that further potions do nothing.
 - Effect description mods such as Just Enough Effect Descriptions (JEED) show a longer description from the keys
-  `effect.runelessrpg.<id>.description` (all four effects, English and German). These texts mention the default
+  `effect.runelessrpg.<id>.description` (all five effects, English and German). These texts mention the default
   values; packs with other values can change them with a resource pack.
 
 ### Mana Restoration
@@ -118,6 +124,22 @@ The emergency potion for hard fights in the `FULL_COST` mana mode:
   `#minecraft:bypasses_enchantments` and `#minecraft:bypasses_cooldown`. Death message: "… overdrew their mana".
 - The debt itself stays; regeneration pays it back.
 
+### Mana Harvest
+
+Since 0.3.0. While a player has Mana Harvest, the monsters they kill drop [mana orbs](Mana-Orbs) and their hits on
+bosses create orbs nearby.
+
+![Potion of Mana Harvest](https://raw.githubusercontent.com/Drehverschluss/RunelessRPG/main/docs/images/tooltip-potion-mana-harvest.png)
+
+- **Kills:** level × `killChancePercentPerLevel` (50) % per kill: I = 50 %, II = 100 %, plus `killBaseChancePercent`
+  (0). Further kills in the same tick (area spells) get 25 % of the chance.
+- **Bosses:** no orbs when they die; each hit has level × `bossHitChancePercentPerLevel` (10) % chance, at most one orb
+  every 3 seconds per player. The orb appears 2 to 4 blocks around the player.
+- The effect counts for the player who kills or hits. Splash, lingering and tipped arrow forms give it to whoever they
+  hit, with the usual shorter durations (lingering ÷ 4, arrow ÷ 8).
+- It restores no mana itself and causes no Mana Sickness. Each orb restores 3 % of max mana.
+- All rules, bosses and per-mob values: [Mana Orbs](Mana-Orbs).
+
 ## Configuration
 
 Values are in the server config `[potions]`, the brewing ingredients in the common config `[brewing]`:
@@ -138,11 +160,19 @@ Values are in the server config `[potions]`, the brewing ingredients in the comm
 | | `backlashMaxHealthPercent` | 50.0 |
 | | `backlashDamagePer10Percent` | 2.0 (`FLAT` only) |
 | | `backlashMaxDamage` | 10.0 (`FLAT` only) |
+| | `manaHarvestDurationSeconds` | 180 |
+| | `longManaHarvestDurationSeconds` | 480 |
+| | `strongManaHarvestDurationSeconds` | 90 |
 | `runelessrpg-common.toml` | `manaIngredient` | `minecraft:lapis_lazuli` |
 | | `strongManaIngredient` | `minecraft:glowstone_dust` |
 | | `magicalStabilityIngredient` | `minecraft:amethyst_shard` |
 | | `longMagicalStabilityIngredient` | `minecraft:redstone` |
 | | `borrowedPowerIngredient` | `minecraft:fermented_spider_eye` |
+| | `manaHarvestIngredient` | `minecraft:rabbit_foot` |
+| | `longManaHarvestIngredient` | `minecraft:redstone` |
+| | `strongManaHarvestIngredient` | `minecraft:glowstone_dust` |
+
+The values of the orbs themselves are in `[mana_orbs]`, see [Configuration](Configuration#mana_orbs).
 
 - Durations are read when a potion takes effect, so they also apply to potions that were brewed before the change.
 - An empty ingredient switches that recipe off; an id that names no item switches it off with a warning in the log.

@@ -68,6 +68,7 @@ Fired on the logical server after a player's mana actually changed. Informationa
 | `LEECH` | Mana Leech |
 | `SPELL_LEECH` | Spell Mana Leech |
 | `POTION` | Mana Restoration (potion, splash, lingering cloud, tipped arrow) |
+| `ORB` | A [mana orb](Mana-Orbs) was picked up (since 0.3.0) |
 
 ## Java example
 

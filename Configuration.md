@@ -106,6 +106,29 @@ A disabled category is left to Spell Engine (runes again); see [Spell costs](Spe
 | `backlashMaxHealthPercent` | 50.0 | 0 – 10000 | `PERCENT_MAX_HEALTH`: maximum backlash in percent of max health |
 | `backlashDamagePer10Percent` | 2.0 | 0 – 1000 | `FLAT`: backlash damage per 10 % of max mana in debt |
 | `backlashMaxDamage` | 10.0 | 0 – 100000 | `FLAT`: maximum backlash damage |
+| `manaHarvestDurationSeconds` | 180 | 1 – 86400 | Duration of the Potion of Mana Harvest (since 0.3.0) |
+| `longManaHarvestDurationSeconds` | 480 | 1 – 86400 | Duration of the long Potion of Mana Harvest |
+| `strongManaHarvestDurationSeconds` | 90 | 1 – 86400 | Duration of the Potion of Mana Harvest II |
+
+### `[mana_orbs]`
+
+Since 0.3.0. Rules and examples: [Mana Orbs](Mana-Orbs).
+
+| Option | Default | Range | Meaning |
+|---|---|---|---|
+| `enabled` | true | | Mana orbs on/off; off = no new orbs, orbs on the ground disappear |
+| `orbManaPercent` | 3.0 | 0 – 100 | Mana per orb in % of the picker's max mana, debt first |
+| `orbLifetimeSeconds` | 30 | 1 – 3600 | How long an orb lies on the ground |
+| `killBaseChancePercent` | 0.0 | 0 – 100 | Chance per kill without Mana Harvest (0 = only with the potion) |
+| `killChancePercentPerLevel` | 50.0 | 0 – 100 | Added per level of Mana Harvest |
+| `extraKillPercent` | 25.0 | 0 – 100 | Further kills of the same player in the same tick get this % of the chance |
+| `killCooldownSeconds` | 0.0 | 0 – 3600 | After a kill dropped orbs, no kill orbs for this player for this time (0 = off) |
+| `killMobCategories` | `["MONSTER"]` | mob category names | Which mobs can drop orbs (data file entries always can) |
+| `bossKillOrbs` | 0 | 0 – 64 | Orbs when a boss dies |
+| `bossHitBaseChancePercent` | 0.0 | 0 – 100 | Chance per hit on a boss without Mana Harvest |
+| `bossHitChancePercentPerLevel` | 10.0 | 0 – 100 | Added per level of Mana Harvest |
+| `bossHitCooldownSeconds` | 3.0 | 0 – 3600 | At most one orb from boss hits per player in this time (0 = no limit) |
+| `bossOrbMinDistance` / `bossOrbMaxDistance` | 2.0 / 4.0 | 0 – 16 | Where a boss-hit orb appears around the player |
 
 ## Common: `runelessrpg-common.toml`
 
@@ -118,6 +141,9 @@ A disabled category is left to Spell Engine (runes again); see [Spell costs](Spe
 | `magicalStabilityIngredient` | `minecraft:amethyst_shard` | Potion of Mana → Potion of Magical Stability |
 | `longMagicalStabilityIngredient` | `minecraft:redstone` | Potion of Magical Stability → long version |
 | `borrowedPowerIngredient` | `minecraft:fermented_spider_eye` | Potion of Mana → Potion of Borrowed Power |
+| `manaHarvestIngredient` | `minecraft:rabbit_foot` | Potion of Mana → Potion of Mana Harvest |
+| `longManaHarvestIngredient` | `minecraft:redstone` | Potion of Mana Harvest → long version |
+| `strongManaHarvestIngredient` | `minecraft:glowstone_dust` | Potion of Mana Harvest → Potion of Mana Harvest II |
 
 An empty value disables the recipe; an invalid id disables it with a warning.
 

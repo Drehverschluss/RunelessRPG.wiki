@@ -27,6 +27,8 @@ datapack. Nothing is tied to one pack.
 - **Nine enchantments** (seven mana enchantments, two loot-only leech enchantments) and **mana potions** (Potion of
   Mana with a short Mana Sickness, Magical Stability, Borrowed Power). See
   [[Enchantments]] and [[Potions]].
+- **Mana orbs**: with the Potion of Mana Harvest, killed monsters and boss hits drop orbs that restore mana. See
+  [Mana Orbs](Mana-Orbs).
 - **Apotheosis affixes** for all six attributes when Apotheosis is installed. See
   [Apotheosis affixes](Apotheosis-Affixes).
 - **Commands, API and events** for packs and other mods. See [[Commands]] and [API and events](API-and-Events).
@@ -53,7 +55,8 @@ Fantasy HUD only when that is installed.
 | [Overcharge and leech](Overcharge-and-Leech) | Overcharge, Mana Leech, Spell Mana Leech and what counts |
 | [Mana HUD](Mana-HUD) | Styles, anchors, layout editor, mana number, Miki's Fantasy HUD |
 | [[Enchantments]] | The nine enchantments (mana and leech), item tags, availability |
-| [[Potions]] | Potions and effects, Mana Sickness, brewing, Borrowed Power backlash |
+| [[Potions]] | Potions and effects, Mana Sickness, brewing, Borrowed Power backlash, Mana Harvest |
+| [Mana Orbs](Mana-Orbs) | Mana orbs from kills and boss hits, per-mob values, orbs without the potion |
 | [Apotheosis affixes](Apotheosis-Affixes) | The six affixes, the `runelessrpg:attribute` affix type |
 | [[Configuration]] | All options of the server, common and client config |
 | [Datapacks and tags](Datapacks-and-Tags) | All tags, per-spell costs, the cost report |

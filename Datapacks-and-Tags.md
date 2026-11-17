@@ -123,6 +123,7 @@ Tags are merged, but NeoForge tags can also take entries out with a `"remove"` l
 | Tag | Bundled content | Used by |
 |---|---|---|
 | `#runelessrpg:mana_leech/weapon_damage` | `minecraft:player_attack`, `minecraft:arrow`, `minecraft:trident` | Damage types that count for Mana Leech (spell damage in `#spell_power:all` never does) |
+| `#runelessrpg:mana_orbs/ignored_damage` | `minecraft:thorns` | Damage types that never create [mana orbs](Mana-Orbs) from boss hits |
 
 The damage type `runelessrpg:mana_backlash` (Borrowed Power) is added to `#minecraft:bypasses_armor`,
 `#minecraft:bypasses_enchantments` and `#minecraft:bypasses_cooldown`.
@@ -132,6 +133,26 @@ The damage type `runelessrpg:mana_backlash` (Borrowed Power) is added to `#minec
 | Tag | Bundled content | Used by |
 |---|---|---|
 | `#runelessrpg:no_mana_leech` | `minecraft:armor_stand` | Entities that never give mana through leech; add training dummies here |
+| `#runelessrpg:no_mana_orbs` | empty | Mobs that never drop [mana orbs](Mana-Orbs), not even with a data file entry |
+| `#runelessrpg:mana_orb_bosses` | `#c:bosses` (optional entry) | Bosses: no kill chance, orbs from hits instead (see [Mana Orbs](Mana-Orbs#bosses)) |
+
+Example: bosses of a mod that are not in `#c:bosses`, in
+`data/runelessrpg/tags/entity_type/mana_orb_bosses.json` of a datapack (tags are merged, `"required": false` keeps the
+file working when the mod is missing):
+
+```json
+{
+  "values": [
+    { "id": "remnant_bosses:hollow_sovereign", "required": false },
+    { "id": "alexsmobs:void_worm", "required": false }
+  ]
+}
+```
+
+## Mana orb values per mob
+
+Files `data/<namespace>/runelessrpg/mana_orbs/*.json` set a chance `factor`, an orb `count` and an optional
+`baseChance` per entity id or entity tag. Format, precedence and examples: [Mana Orbs](Mana-Orbs#per-mob-values).
 
 ## Enchantment tags
 

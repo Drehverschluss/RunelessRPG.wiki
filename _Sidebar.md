@@ -9,6 +9,7 @@
 - [Mana HUD](Mana-HUD)
 - [[Enchantments]]
 - [[Potions]]
+- [Mana orbs](Mana-Orbs)
 
 **For pack makers**
 - [Pack integration](Pack-Integration)

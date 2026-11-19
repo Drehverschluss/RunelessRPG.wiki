@@ -6,7 +6,7 @@ RunelessRPG has three config files in the `config` folder:
 |---|---|---|
 | `runelessrpg-server.toml` | server (sent to clients) | Mana values, casting rules, costs, channeled spells, overcharge, leech, Spell Infinity, potions |
 | `runelessrpg-common.toml` | client and server | Brewing ingredients |
-| `runelessrpg-client.toml` | client only | Mana display and mana number |
+| `runelessrpg-client.toml` | client only | Mana display and mana number, effect of full mana orbs |
 
 - The **server config** is read by the server and sent to every client when it logs in and again whenever the file
   changes, so tooltips and the cast check on the client always use the server's values. Changes apply while the game
@@ -119,6 +119,7 @@ Since 0.3.0. Rules and examples: [Mana Orbs](Mana-Orbs).
 | `enabled` | true | | Mana orbs on/off; off = no new orbs, orbs on the ground disappear |
 | `orbManaPercent` | 3.0 | 0 – 100 | Mana per orb in % of the picker's max mana, debt first |
 | `orbLifetimeSeconds` | 30 | 1 – 3600 | How long an orb lies on the ground |
+| `maxOrbsPerStack` | 5 | 1 – 100 | At most this many orbs merge into one; a touch takes the whole orb (5 × 3 % = 15 %), full orbs sparkle; 1 = no merging |
 | `killBaseChancePercent` | 0.0 | 0 – 100 | Chance per kill without Mana Harvest (0 = only with the potion) |
 | `killChancePercentPerLevel` | 50.0 | 0 – 100 | Added per level of Mana Harvest |
 | `extraKillPercent` | 25.0 | 0 – 100 | Further kills of the same player in the same tick get this % of the chance |
@@ -190,3 +191,11 @@ An empty value disables the recipe; an invalid id disables it with a warning.
 |---|---|---|
 | `flashOnInsufficientMana` | true | Flash the display when a spell fails for lack of mana |
 | `flashColor` | `#FF3030` | Flash color |
+
+### `[mana_orbs]` (client)
+
+Since 0.3.0. See [Mana Orbs](Mana-Orbs).
+
+| Option | Default | Values | Meaning |
+|---|---|---|---|
+| `fullOrbEffect` | `BOTH` | `BOTH`, `SPARKLES`, `PULSE`, `NONE` | Effect of full mana orbs: golden sparkles and a slow pulse, only one of them, or nothing. The sparkles follow the game's particle setting (none at *Minimal*) |

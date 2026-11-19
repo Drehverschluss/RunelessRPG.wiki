@@ -12,11 +12,21 @@ drop while a player has the [Potion of Mana Harvest](Potions#mana-harvest); pack
 | Entity | `runelessrpg:mana_orb` |
 | Mana | 3 % of the max mana of the player who picks it up (`orbManaPercent`), debt first |
 | Lifetime | 30 seconds on the ground (`orbLifetimeSeconds`) |
-| Picking up | any player, on touch, also with full mana (then the orb is used up); never mobs or spectators |
+| Merging | at most 5 orbs into one big orb (`maxOrbsPerStack`) |
+| Picking up | any player, on touch, the **whole orb at once**, also with full mana (then the orb is used up); never mobs or spectators |
 
 - Orbs **do not fly to players**. They fall like experience orbs, float up in water and stay where they land.
-- Nearby orbs **merge** into one bigger orb. A player standing on it takes one orb after the other (one every 2 ticks),
-  so two players on the same spot both get some.
+- Nearby orbs **merge** into one bigger orb, up to `maxOrbsPerStack` (default **5**). Orbs fill up to the limit, the
+  rest stays as an orb of its own: 7 orbs on one spot give 5 + 2, 23 give 4 × 5 + 3. Full orbs take no more.
+- The size of an orb grows with the number of orbs in it, up to 5.
+- A touch takes the **whole orb at once**: number of orbs × `orbManaPercent`, so a full orb gives 5 × 3 % = **15 %**
+  of max mana in one go, debt first. You see at a glance what an orb is worth and decide whether to take it or leave
+  it to a team mate. Walking over it with almost full mana wastes the whole orb. If two players touch an orb in the
+  same tick, one of them gets all of it. A player picks up at most one orb every 2 ticks.
+- **Full orbs sparkle**: golden sparks rise slowly from them and they pulse gently in brightness and size, so you spot
+  them on the ground. Each player can change this in the client config (`fullOrbEffect`: both, only sparkles, only the
+  pulse, or nothing); the sparkles follow the game's particle setting (none at *Minimal*). With
+  `maxOrbsPerStack = 1` orbs never merge and never sparkle.
 - Orbs **cannot be destroyed**: explosions, fire, lava, wither skulls and boss attacks do nothing to them. In lava they
   are thrown up like experience orbs. Below the world they disappear.
 - Orbs neither cause [Mana Sickness](Potions#mana-sickness) nor are they weakened by it.
@@ -87,7 +97,7 @@ Data files `data/<namespace>/runelessrpg/mana_orbs/*.json` in a datapack (or Kub
 | Field | Default | Meaning |
 |---|---|---|
 | `factor` | 1 | Multiplies the chance; `0` = this mob never drops orbs |
-| `count` | 1 | Orbs per successful kill (1–64) |
+| `count` | 1 | Orbs per successful kill (1–64); more than `maxOrbsPerStack` are split into several orbs (7 = 5 + 2) |
 | `baseChance` | – | Replaces `killBaseChancePercent` for this mob (0–100); the Mana Harvest bonus is added on top |
 
 - Keys are entity ids or entity tags (`#namespace:path`).
@@ -108,5 +118,14 @@ By default orbs only drop with Mana Harvest. To give players orbs without the po
 - **Only some mobs:** leave the base chance at 0 and give single mobs or tags a `baseChance` in a data file.
 - **Bosses:** `bossHitBaseChancePercent` gives orbs from boss hits without the potion; `bossKillOrbs` drops orbs when a
   boss dies.
+
+## Bigger or smaller orbs (for pack developers)
+
+- `maxOrbsPerStack` (1–100, default 5) sets how many orbs merge into one. `1` turns merging off: every orb stays
+  small and gives `orbManaPercent`, and no orb sparkles.
+- Higher values make fewer, more valuable orbs; the orb stops growing at 5, the sparkles show when it is full.
+- Lowering the value while the game runs keeps bigger orbs on the ground as they are; they take no more orbs and count
+  as full. Nothing is split.
+- Orbs from a data file `count` or from `bossKillOrbs` are split the same way, so no orb holds more than the limit.
 
 All values: [Configuration](Configuration#mana_orbs).

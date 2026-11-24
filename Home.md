@@ -61,7 +61,7 @@ Fantasy HUD only when that is installed.
 | [[Configuration]] | All options of the server, common and client config |
 | [Datapacks and tags](Datapacks-and-Tags) | All tags, per-spell costs, the cost report |
 | [[Commands]] | All `/runelessrpg` commands |
-| [API and events](API-and-Events) | `RunelessApi`, `ManaCostEvent`, `ManaChangeEvent`, Java and KubeJS examples |
+| [API and events](API-and-Events) | `RunelessApi`, `ManaCostEvent`, `ManaChangeEvent`, Java and KubeJS examples, experimental API for other mana systems |
 | [Pack integration](Pack-Integration) | Mana on gear, Dungeon Difficulty, attribute icons, balancing |
 | [[Compatibility]] | Required and optional mods, tested versions, dedicated servers |
 | [[FAQ]] | Common questions |

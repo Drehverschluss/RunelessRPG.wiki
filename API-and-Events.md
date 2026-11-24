@@ -2,7 +2,8 @@
 
 RunelessRPG has a small API for other mods and scripts: one class with static methods (`RunelessApi`) and two events on
 the NeoForge event bus. Everything is in the package `com.drehverschluss.runelessrpg.api`. HUD mods find the layer names
-under [For HUD mods](#for-hud-mods).
+under [For HUD mods](#for-hud-mods). Mods with their own mana system find the experimental API for a shared pool under
+[Other mana systems](#other-mana-systems).
 
 ## RunelessApi
 
@@ -13,7 +14,7 @@ works on the logical server; every change is clamped to 0 … max mana, sent to 
 | Method | Side | Returns / effect |
 |---|---|---|
 | `getMana(Player)` | both | Current mana (may be negative after casting in a debt mode) |
-| `getMaxMana(Player)` | both | Value of `runelessrpg:max_mana` (never negative) |
+| `getMaxMana(Player)` | both | Value of `runelessrpg:max_mana` (never negative), or the maximum of another mod's [storage](#mana-storage) |
 | `getManaRegen(Player)` | both | Value of `runelessrpg:mana_regen` in mana per second (may be negative) |
 | `setMana(ServerPlayer, double)` | server | Sets the mana |
 | `addMana(ServerPlayer, double)` | server | Adds mana (negative amounts remove it) |
@@ -69,6 +70,7 @@ Fired on the logical server after a player's mana actually changed. Informationa
 | `SPELL_LEECH` | Spell Mana Leech |
 | `POTION` | Mana Restoration (potion, splash, lingering cloud, tipped arrow) |
 | `ORB` | A [mana orb](Mana-Orbs) was picked up (since 0.3.0) |
+| `EXTERNAL` | A change through another mod's mana system: a compatibility mod or another mod's storage, see [Other mana systems](#other-mana-systems) (since 0.4.0). Changes the storage makes itself are reported in the same steps as `REGEN` |
 
 ## Java example
 
@@ -147,6 +149,139 @@ Both examples were tested with KubeJS 2101.7.2 (Rhino 2101.2.8):
 - The `ManaChangeEvent` handler in `server_scripts` survives `/reload` and fires once afterwards (not twice).
   Changes to `startup_scripts` need a game restart.
 
+## Other mana systems
+
+> **Experimental (since 0.4.0).** This part of the API may still change in later versions. Without a mod that uses
+> it, RunelessRPG behaves exactly as before.
+
+A mod with its own mana system (or a compatibility mod for one) can share one mana pool with RunelessRPG: Spell Engine
+spells, potions, orbs and leech then use the same mana as the other mod's spells. All amounts in this API are in
+**RunelessRPG mana**; a mod that counts in another unit converts them itself.
+
+### Mana storage
+
+`ManaStorage` is where the pool is kept. Exactly one storage is active; without a call it is RunelessRPG's built-in one
+(id `runelessrpg:builtin`, a saved value on the player). Everything in RunelessRPG reads and writes mana through it.
+
+| Method | Meaning |
+|---|---|
+| `id()` | An id for logs, e.g. `mymod:mana` |
+| `getMana(ServerPlayer)` / `getMaxMana(ServerPlayer)` | Current and maximum mana, in RunelessRPG mana |
+| `setMana(ServerPlayer, double)` | Sets the mana; the storage may clamp or round, RunelessRPG reads it back |
+| `canGoNegative()` | Default `false`: RunelessRPG keeps the debt in its own account (below) |
+| `regeneratesItself()` | Default `true`: RunelessRPG only adds `bonusRegenPerSecond` every tick |
+| `handlesLifecycle()` | Default `true`: no first fill, no refill after respawn and no clamp to the maximum by RunelessRPG |
+| `bonusRegenPerSecond(ServerPlayer)` | Default: the part of `runelessrpg:mana_regen` above its base value (enchantments, affixes, other mods' modifiers) |
+
+| Method in `RunelessApi` | Side | Effect |
+|---|---|---|
+| `setStorage(ManaStorage)` | server | Makes the storage active. Online players keep their mana and debt: the value is read from the old storage and written into the new one (at most its maximum) |
+| `resetStorage()` | server | Back to the built-in storage, with the same transfer |
+| `getStorage()` | server | The active storage |
+| `getDebt(ServerPlayer)` | server | The debt account (positive, 0 without debt) |
+
+- The storage is **server only**. RunelessRPG asks it every server tick, so `getMana` and `getMaxMana` must be cheap.
+  Changes RunelessRPG did not make (the storage's own regeneration, its potions) are reported as `EXTERNAL` and sent to
+  the client in the same steps as regeneration. With another storage the client also gets its maximum, so the bar,
+  Spell Engine's cast check on the client and the green/red cost line use it.
+- **Regeneration:** with `regeneratesItself() = true` the base value of `runelessrpg:mana_regen` is not paid in, the
+  storage brings its own. Negative values never take the mana below 0 or deepen a debt.
+- **Base values:** `baseMaxMana` and `baseManaRegen` are still set on the attributes, but the maximum comes from the
+  storage.
+- `setStorage` can be called again at any time, e.g. after the config of your mod was reloaded. Players who are offline
+  during a switch keep the values of each storage; a debt in the account is taken over by a storage that can go below 0
+  when they log in.
+
+### Debt account
+
+A storage that cannot go below 0 gets a debt account in RunelessRPG, so `DEBT`, `DEBT_LIMIT` and Borrowed Power keep
+working:
+
+- The mana RunelessRPG reports is **storage − debt**. Going into debt sets the storage to 0 and puts the rest into the
+  account.
+- Everything RunelessRPG adds (potions, orbs, leech, commands, API) pays the debt first. What comes into the storage
+  otherwise (its own regeneration, its potions) is taken out every tick until the account is empty, so the storage
+  stays at 0 while there is debt.
+- Limits (`maxDebtPercent`, Borrowed Power −50 %) use the maximum of the storage; the Borrowed Power backlash uses the
+  debt. Death clears the account, logging out keeps it.
+
+### Paying for other spells
+
+| Method | Side | Returns / effect |
+|---|---|---|
+| `getCostMultiplier(Player)` | both | `max(floor, runelessrpg:mana_cost)` with Spell Infinity on the main hand item, without Overcharge |
+| `canAfford(Player, amount, allowDebt)` | both | With `allowDebt`: the rules of Spell Engine spells (`manaMode`, `maxDebtPercent` of the amount, Borrowed Power). Without: the full amount is needed. Creative players with `creativeFreeCasting` can always pay |
+| `getMissingMana(Player, amount, allowDebt)` | both | How much `canAfford` is missing (0 if affordable) |
+| `spend(ServerPlayer, amount, allowDebt)` | server | Pays if `canAfford` allows it, reason `EXTERNAL`; `false` and no change otherwise; creative pays nothing |
+| `giveMana(ServerPlayer, amount, Reason)` | server | Pays debt first, never above the maximum |
+| `takeMana(ServerPlayer, amount, Reason)` | server | Down to 0 at most, never into debt |
+| `signalInsufficientMana(ServerPlayer, missing)` | server | Red flash of RunelessRPG's bar and `ManaInsufficientEvent` on the client, without Spell Engine's message |
+
+```java
+// In your spell's check and cast (Overcharge is not applied to other spells)
+double cost = myCost * RunelessApi.getCostMultiplier(player);
+if (!RunelessApi.canAfford(player, cost, true)) {
+    RunelessApi.signalInsufficientMana(player, RunelessApi.getMissingMana(player, cost, true));
+    return false;
+}
+RunelessApi.spend(player, cost, true);
+```
+
+### Bonuses by operation
+
+`getManaBonus(Player, String... excludedNamespaces)` returns a `ManaBonus` with one `Part` for `runelessrpg:max_mana`
+and one for `runelessrpg:mana_regen`: `addValue` (sum of `ADD_VALUE`), `addMultipliedBase` (sum of
+`ADD_MULTIPLIED_BASE`, 0.1 = +10 %) and `multiplyTotal` (product of `1 + amount` of `ADD_MULTIPLIED_TOTAL`). The base
+value is not included. Modifiers whose id has one of the given namespaces are left out, e.g. your own bridge modifiers:
+
+```java
+ManaBonus bonus = RunelessApi.getManaBonus(player, "mymod");
+double myMax = bonus.maxMana().applyTo(myBaseMax / unit) * unit;
+```
+
+### Spell Mana Leech for other spells
+
+`registerSpellHitPredicate(SpellHitPredicate)` lets your mod mark direct hits of its spells. RunelessRPG asks the
+predicates on the server for damage a player deals that is not a Spell Engine hit. For hits that pass, all rules of
+[Spell Mana Leech](Overcharge-and-Leech) apply unchanged (attribute, fewer mana for further targets in the same tick
+with the same counter as Spell Engine hits, cap at the target's health and absorption, `#runelessrpg:no_mana_leech`,
+reason `SPELL_LEECH`). Such hits never count for weapon Mana Leech. An exception in a predicate is logged once and the
+hit counts as not direct.
+
+```java
+RunelessApi.registerSpellHitPredicate((source, target, player) ->
+        source.getDirectEntity() instanceof MySpellProjectile || source.is(MyDamageTypes.MY_SPELL) && source.getDirectEntity() == player);
+```
+
+Count only spells the player cast himself, directly: projectiles, instant hits, channel ticks. Not damage over time,
+lasting zones or summons.
+
+### Display factor
+
+On the client, `setDisplayFactor(double)` (default 1) shows mana amounts in another unit, e.g. 5 if your mod's bar
+counts 100 where RunelessRPG counts 20. It multiplies:
+
+- the number at RunelessRPG's bar and its hover tooltip,
+- the mana line in spell tooltips,
+- flat values of `max_mana` and `mana_regen` in attribute tooltips, also in mods that use the attribute's own text
+  (e.g. Gearscope). With factor 5, armor with +25 Max Mana and +0.25/s shows "+125" and "+1.25/s".
+
+Percent values, potion texts, commands and the cost report stay in RunelessRPG mana. `getDisplayFactor()` returns the
+current value.
+
+### ManaInsufficientEvent
+
+Fired on the NeoForge event bus on the **client only** every time RunelessRPG signals "not enough mana" (the red flash
+of its bar), also when the flash is off in the client config: the client's own cast check (`Source.CLIENT`), a cast or
+channel rejected by the server, or `signalInsufficientMana` (`Source.SERVER`). `getMissingMana()` is the missing amount
+in RunelessRPG mana (for spells: the cost of this step minus the mana and the allowed debt; in the `DEBT` mode the
+current debt). A mod with its own mana bar can use it to give the same signal.
+
+### Dependency for mana systems
+
+Declare RunelessRPG as an optional dependency with a lower bound of `0.4.0` and only touch these classes when
+`ModList.get().isLoaded("runelessrpg")` is true.
+
 ## For HUD mods
 
 A HUD mod can show RunelessRPG's mana in its own bar and hide RunelessRPG's display. Everything needed is in the
@@ -159,7 +294,7 @@ On the client, use `RunelessApi` with the local player (`Minecraft.getInstance()
 | Value | Call | Note |
 |---|---|---|
 | Current mana | `RunelessApi.getMana(player)` | Updated by the server; can be **negative** (see below) |
-| Max mana | `RunelessApi.getMaxMana(player)` | Synced attribute `runelessrpg:max_mana`; can be 0 |
+| Max mana | `RunelessApi.getMaxMana(player)` | Synced attribute `runelessrpg:max_mana` (or the maximum of another mod's storage, sent by the server); can be 0 |
 | Regeneration | `RunelessApi.getManaRegen(player)` | Mana per second; can be negative |
 | Cost of a spell | `RunelessApi.getCost(player, spell)` | `OptionalDouble`, empty for spells that cost no mana |
 

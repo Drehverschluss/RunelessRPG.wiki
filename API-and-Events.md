@@ -158,6 +158,8 @@ A mod with its own mana system (or a compatibility mod for one) can share one ma
 spells, potions, orbs and leech then use the same mana as the other mod's spells. All amounts in this API are in
 **RunelessRPG mana**; a mod that counts in another unit converts them itself.
 
+I use this API myself in [RunelessRPG Mana Bridge](https://www.curseforge.com/minecraft/mc-mods/runelessrpg-mana-bridge), which shares one mana pool with Iron's Spells 'n Spellbooks and Ars Nouveau ([GitHub](https://github.com/Drehverschluss/RunelessRPG-Mana-Bridge), [wiki](https://github.com/Drehverschluss/RunelessRPG-Mana-Bridge/wiki)).
+
 ### Mana storage
 
 `ManaStorage` is where the pool is kept. Exactly one storage is active; without a call it is RunelessRPG's built-in one
@@ -218,13 +220,50 @@ working:
 | `signalInsufficientMana(ServerPlayer, missing)` | server | Red flash of RunelessRPG's bar and `ManaInsufficientEvent` on the client, without Spell Engine's message |
 
 ```java
-// In your spell's check and cast (Overcharge is not applied to other spells)
+// In your spell's check and cast (without Overcharge; see the next section for the variant with it)
 double cost = myCost * RunelessApi.getCostMultiplier(player);
 if (!RunelessApi.canAfford(player, cost, true)) {
     RunelessApi.signalInsufficientMana(player, RunelessApi.getMissingMana(player, cost, true));
     return false;
 }
 RunelessApi.spend(player, cost, true);
+```
+
+### Overcharge for other spells
+
+> **Experimental (since 0.4.1).** Without a mod that uses these methods, nothing changes in game.
+
+With these methods another mod's spells can use `runelessrpg:overcharge` by the same rules as Spell Engine spells (see [Overcharge and leech](Overcharge-and-Leech)): the spell costs more and deals more damage and healing. RunelessRPG only provides the values; your mod applies them to its own costs, damage and healing.
+
+| Method in `RunelessApi` | Side | Returns / effect |
+|---|---|---|
+| `getOverchargeCostFactor(Player)` | both | `1 + overcharge`, the factor Spell Engine spells pay |
+| `getCostMultiplierWithOvercharge(Player)` | both | `getCostMultiplier(player) × getOverchargeCostFactor(player)`: the floor of `mana_cost` first, Overcharge after it |
+| `getOverchargeBonus(Player)` | both | `1 + overcharge × overchargeDamageFactor` for damage and healing, without a Spell Engine spell (1.0 = none) |
+| `getOverchargeDamageFactor(Level)` | both | `overchargeDamageFactor` (on the client the value the server sent) |
+| `overchargeAffectsHealing(Level)` | both | `overchargeAffectsHealing` (on the client the value the server sent) |
+| `overchargeAffectsSummons()` | server | `overchargeAffectsSummons`; the client does not get this setting |
+| `getOverchargeSnapshot(Entity)` | server | The multiplier a summon or zone was created with, empty if it has none; saved with the entity, never sent to clients |
+| `setOverchargeSnapshot(Entity, double)` | server | Stores that multiplier (1.0 = none, negative values become 0, NaN and infinity throw) |
+
+- `getOverchargeBonus(Player, Holder<Spell>)` for Spell Engine spells is unchanged.
+- Apply the bonus only to spells the player paid with mana, and to healing only with `overchargeAffectsHealing`. Creative players pay nothing but get the bonus, like with Spell Engine spells.
+- **Summons and zones:** store a snapshot when they are created and use it for their hits as long as they live, so swapping gear afterwards changes nothing. Use it only with `overchargeAffectsSummons`. Projectiles use the current bonus when they hit; damage over time and status effects get no bonus.
+
+```java
+// Cost: a spell of 4 mana with mana_cost 0.3 and overcharge 0.2 costs 4 x 0.5 x 1.2 = 2.4
+double cost = myCost * RunelessApi.getCostMultiplierWithOvercharge(player);
+if (RunelessApi.spend(player, cost, true)) {
+    double bonus = RunelessApi.getOverchargeBonus(player);
+    float damage = (float) (myDamage * bonus);
+    float healing = (float) (RunelessApi.overchargeAffectsHealing(player.level()) ? myHealing * bonus : myHealing);
+    // a summon created by this spell keeps the bonus it was paid with
+    RunelessApi.setOverchargeSnapshot(mySummon, bonus);
+}
+
+// Later, when the summon hits
+double summonBonus = RunelessApi.overchargeAffectsSummons()
+        ? RunelessApi.getOverchargeSnapshot(mySummon).orElse(1.0) : 1.0;
 ```
 
 ### Bonuses by operation
@@ -279,7 +318,7 @@ current debt). A mod with its own mana bar can use it to give the same signal.
 
 ### Dependency for mana systems
 
-Declare RunelessRPG as an optional dependency with a lower bound of `0.4.0` and only touch these classes when
+Declare RunelessRPG as an optional dependency with a lower bound of `0.4.0` (`0.4.1` if you use the Overcharge methods) and only touch these classes when
 `ModList.get().isLoaded("runelessrpg")` is true.
 
 ## For HUD mods

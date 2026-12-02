@@ -81,7 +81,7 @@ Only the changed entries are shown; keep everything else of the file. An empty `
 ## Attribute icons
 
 RunelessRPG ships an icon for each of its attributes in `assets/runelessrpg/textures/attribute_icon/<attribute>.png`
-(32×32). Mods that look for attribute icons in that place show them, for example
+(16×16). Mods that look for attribute icons in that place show them, for example
 [Gearscope](https://github.com/Drehverschluss/Gearscope).
 
 Apothic Attributes does not read this folder. To show icons in its attribute tooltips, a resource pack can add a font

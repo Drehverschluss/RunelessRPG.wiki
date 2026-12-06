@@ -1,8 +1,8 @@
 # API and events
 
 RunelessRPG has a small API for other mods and scripts: one class with static methods (`RunelessApi`) and two events on
-the NeoForge event bus. Everything is in the package `com.drehverschluss.runelessrpg.api`. HUD mods find the layer names
-under [For HUD mods](#for-hud-mods). Mods with their own mana system find the experimental API for a shared pool under
+the NeoForge event bus. Everything is in the package `com.drehverschluss.runelessrpg.api`. HUD mods find everything for
+their own mana display under [For HUD mods](#for-hud-mods). Mods with their own mana system find the experimental API for a shared pool under
 [Other mana systems](#other-mana-systems).
 
 ## RunelessApi
@@ -323,8 +323,8 @@ Declare RunelessRPG as an optional dependency with a lower bound of `0.4.0` (`0.
 
 ## For HUD mods
 
-A HUD mod can show RunelessRPG's mana in its own bar and hide RunelessRPG's display. Everything needed is in the
-public API and in NeoForge's GUI layers; no internal class is required.
+A HUD mod can show RunelessRPG's mana in its own bar and turn RunelessRPG's display off. Everything needed is in the
+public API; no internal class is required.
 
 ### Reading the values
 
@@ -351,9 +351,64 @@ Mana can go below 0 with `manaMode = DEBT` or `DEBT_LIMIT` (server config) and w
 Clamp the fill, e.g. `Math.clamp(mana / max, 0, 1)` with a check for `max <= 0`, and show the debt in another way
 if you want (RunelessRPG draws it in `debtColor`).
 
-### Hiding RunelessRPG's display
+`max(0, -getMana(player))` is always the whole debt. This is also true when another mod's [storage](#mana-storage) keeps the pool and cannot go below 0: the server sends the client the storage minus the [debt account](#debt-account).
 
-RunelessRPG draws its display in two GUI layers:
+> **Experimental (since 0.4.3).** The following methods may still change in later versions.
+
+| Method in `RunelessApi` | Side | Returns |
+|---|---|---|
+| `isBorrowedPowerActive(Player)` | both | `true` while the player has Borrowed Power |
+| `allowsDebt(Player)` | both | `true` if paying for spells can take the mana below 0 (`manaMode` `DEBT` or `DEBT_LIMIT`, or Borrowed Power) |
+| `getDebtLimit(Player)` | both | How far below 0 the mana may go, independent of a single spell, as a positive amount of RunelessRPG mana |
+
+On the client they work for the local player, with the settings the server sent. Values of `getDebtLimit`:
+
+| `manaMode` | Without Borrowed Power | With Borrowed Power |
+|---|---|---|
+| `FULL_COST` | 0 | `borrowedPowerDebtPercent` % of max mana |
+| `DEBT_LIMIT` | 0 (see below) | `borrowedPowerDebtPercent` % of max mana |
+| `DEBT` | `Double.POSITIVE_INFINITY` (no limit) | `borrowedPowerDebtPercent` % of max mana |
+
+- In `DEBT_LIMIT` the limit is `maxDebtPercent` % of the cost of the spell being cast, so there is no value without a spell. For a certain amount use `canAfford` and `getMissingMana` ([Paying for other spells](#paying-for-other-spells)).
+- The debt can be larger than this value: in `DEBT` a cast with any mana above 0 is always allowed (also with Borrowed Power), an expensive spell in `DEBT_LIMIT` can go deeper, and a debt stays when Borrowed Power ends. Clamp your display and check for infinity and 0 before dividing:
+
+```java
+double debt = Math.max(0.0, -RunelessApi.getMana(player));
+double limit = RunelessApi.getDebtLimit(player);
+// no usable limit: show the debt relative to max mana instead
+double scale = limit > 0.0 && Double.isFinite(limit) ? limit : RunelessApi.getMaxMana(player);
+double debtFill = scale > 0.0 ? Math.min(1.0, debt / scale) : 0.0;
+```
+
+### Replacing RunelessRPG's display
+
+> **Experimental (since 0.4.3).** These methods may still change in later versions. Without a mod that calls them nothing changes in game.
+
+| Method in `RunelessApi` | Side | Effect |
+|---|---|---|
+| `setExternalManaDisplay(@Nullable String modId)` | client | Your mod shows the mana: RunelessRPG's own display is off. `null` gives it back |
+| `getExternalManaDisplay()` | client | The mod id that was set, or `null` |
+
+```java
+// Client only, e.g. in your client setup and whenever the player turns your mana display on or off
+static void updateManaDisplay(boolean myManaDisplayIsOn) {
+    if (myManaDisplayIsOn) {
+        RunelessApi.setExternalManaDisplay("myhud");
+    } else if ("myhud".equals(RunelessApi.getExternalManaDisplay())) {
+        RunelessApi.setExternalManaDisplay(null);
+    }
+}
+```
+
+- While an id is set, RunelessRPG draws neither its bar nor its number and shows no tooltip at their place. The layout editor still opens, but only says which mod provides the display (the name of the mod, or the id if no such mod is loaded).
+- The player's settings (position, style, visible) are not touched. With `null` everything is back as before, without a restart.
+- You can call it at any time. The last call wins, so only give the display back if it is still yours. The id is kept until it is changed or the game is closed, also when the player changes servers. Calls on a dedicated server are ignored.
+- Unchanged: `ManaInsufficientEvent` (use it for your own flash), Spell Engine's "Missing Mana" message, the [display factor](#display-factor), and the mana in spell and potion tooltips.
+- With RunelessRPG Mana Bridge, its settings `manaDisplay` and `showRunelessBarOnDebt` then only matter for the bars of other mods: RunelessRPG's bar stays off, also in debt.
+
+### Hiding only the layers (before 0.4.3)
+
+RunelessRPG 0.4.2 and older do not have these methods. There you can cancel the two GUI layers RunelessRPG draws its display in:
 
 | Layer | Position | Draws |
 |---|---|---|
@@ -393,3 +448,5 @@ public final class HideRunelessHud {
 Declare RunelessRPG as an optional client dependency (`type = "optional"`, `side = "CLIENT"` or `"BOTH"`), compile
 against its jar (`compileOnly`) and only touch RunelessRPG classes when `ModList.get().isLoaded("runelessrpg")` is
 true. The API exists since RunelessRPG 0.1.0.
+
+For `setExternalManaDisplay` and the debt methods use a lower bound of `0.4.3`, or check the version of the loaded mod before you call them.

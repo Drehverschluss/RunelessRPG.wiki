@@ -219,6 +219,10 @@ working:
 | `takeMana(ServerPlayer, amount, Reason)` | server | Down to 0 at most, never into debt |
 | `signalInsufficientMana(ServerPlayer, missing)` | server | Red flash of RunelessRPG's bar and `ManaInsufficientEvent` on the client, without Spell Engine's message |
 
+Since 0.5.0, with Curios API: `canAfford`, `getMissingMana` and `spend` include the set bonus
+[Bloodprice](Jewelry-and-Sets#bloodprice), with and without `allowDebt`. Every successful `spend` with an amount above 0 counts as one cast for
+the set bonus [Ascendant](Jewelry-and-Sets#ascendant); calls exactly 10 ticks apart with the same price count as one continuous spell.
+
 ```java
 // In your spell's check and cast (without Overcharge; see the next section for the variant with it)
 double cost = myCost * RunelessApi.getCostMultiplier(player);

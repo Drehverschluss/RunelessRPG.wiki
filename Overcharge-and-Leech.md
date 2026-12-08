@@ -20,6 +20,9 @@ damage bonus never cancel each other out.
 
 The spell tooltip shows the bonus below the cost ("Overcharge: +12.5% damage").
 
+Sources: the enchantment Inspired, the Apotheosis affix, the Ascendant Signet and the charges of the
+[Ascendant set](Jewelry-and-Sets#ascendant).
+
 ### Summons, clouds and placed entities
 
 Summons (Fire Hydra, Frost Elemental, Spirit Wolf …), lasting spell clouds and zones (Fire Wall, Bear Trap, banners
@@ -91,6 +94,8 @@ attribute because spell damage is usually much higher than weapon damage; give i
 - The loot-only enchantments [Mana-Thirsty and Resonant](Enchantments#leech-enchantments-loot-only)
   (+1.5 / 2.5 / 3.5 % Mana Leech, +1 / 2 / 3 % Spell Mana Leech).
 - With Apotheosis, the [affixes](Apotheosis-Affixes) on weapons and spell weapons.
+- With Curios API, the rings Hungering Band and Bloodprice Ring (Mana Leech) and the amulet Arcane Echo (Spell Mana Leech), see
+  [Jewelry and sets](Jewelry-and-Sets).
 - Gear of other mods or of the pack (normal attribute modifiers, see [Pack integration](Pack-Integration)).
 
 All sources add up.

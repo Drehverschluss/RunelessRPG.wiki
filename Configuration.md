@@ -1,14 +1,15 @@
 # Configuration
 
-RunelessRPG has three config files in the `config` folder:
+RunelessRPG has three config files, and a fourth one with Curios API, in the `config` folder:
 
 | File | Side | Content |
 |---|---|---|
 | `runelessrpg-server.toml` | server (sent to clients) | Mana values, casting rules, costs, channeled spells, overcharge, leech, Spell Infinity, potions |
+| `runelessrpg-jewelry-server.toml` | server (sent to clients), only with Curios API | Rings, amulets, set bonuses and their loot |
 | `runelessrpg-common.toml` | client and server | Brewing ingredients |
 | `runelessrpg-client.toml` | client only | Mana display and mana number, effect of full mana orbs |
 
-- The **server config** is read by the server and sent to every client when it logs in and again whenever the file
+- The **server configs** are read by the server and sent to every client when it logs in and again whenever the file
   changes, so tooltips and the cast check on the client always use the server's values. Changes apply while the game
   runs; base values are applied to all online players right away.
 - The **common config** is read on both sides when the brewing recipes are built; changes need a restart of server and
@@ -130,6 +131,49 @@ Since 0.3.0. Rules and examples: [Mana Orbs](Mana-Orbs).
 | `bossHitChancePercentPerLevel` | 10.0 | 0 – 100 | Added per level of Mana Harvest |
 | `bossHitCooldownSeconds` | 3.0 | 0 – 3600 | At most one orb from boss hits per player in this time (0 = no limit) |
 | `bossOrbMinDistance` / `bossOrbMaxDistance` | 2.0 / 4.0 | 0 – 16 | Where a boss-hit orb appears around the player |
+
+## Jewelry: `runelessrpg-jewelry-server.toml`
+
+Since 0.5.0, only with Curios API. See [Jewelry and sets](Jewelry-and-Sets). A value of 0 removes that value from the item.
+Changes also apply to worn items; a value raised from 0 counts after putting the item on again.
+
+| Section | Option | Default | Range |
+|---|---|---|---|
+| `[wellspring_band]` | `maxManaPercent` | 20.0 | 0 – 1000 |
+| | `maxMana` | 8.0 | 0 – 100000 |
+| | `manaRegen` (per second) | 0.2 | 0 – 1000 |
+| `[tranquil_pendant]` | `maxMana` | 12.0 | 0 – 100000 |
+| | `manaRegenPercent` | 10.0 | 0 – 1000 |
+| | `manaCostReductionPercent` | 6.0 | 0 – 100 |
+| `[hungering_band]` | `manaLeechPercent` | 2.0 | 0 – 100 |
+| | `attackSpeedPercent` (also ranged haste with Ranged Weapon API) | 5.0 | 0 – 1000 |
+| | `maxMana` | 8.0 | 0 – 100000 |
+| `[arcane_echo]` | `spellManaLeechPercent` | 1.5 | 0 – 100 |
+| | `spellPowerPercent` | 8.0 | 0 – 1000 |
+| | `spellCritChancePercent` | 3.0 | 0 – 100 |
+| `[ascendant_signet]` | `overchargePercent` | 10.0 | 0 – 1000 |
+| | `spellHastePercent` | 4.0 | 0 – 1000 |
+| `[ascendant_amulet]` | `maxMana` | 15.0 | 0 – 100000 |
+| | `spellCritDamagePercent` | 10.0 | 0 – 1000 |
+| `[bloodprice_ring]` | `attackDamagePercent` (also ranged damage with Ranged Weapon API) | 6.0 | 0 – 1000 |
+| | `manaLeechPercent` | 1.5 | 0 – 100 |
+| `[bloodprice_talisman]` | `maxHealth` (2 = one heart) | 4.0 | 0 – 1024 |
+| | `maxMana` | 10.0 | 0 – 100000 |
+
+| Section | Option | Default | Range | Meaning |
+|---|---|---|---|---|
+| `[ascendant_set]` | `enabled` | true | | Set bonus on/off |
+| | `maxCharges` | 5 | 1 – 100 | Most charges |
+| | `overchargePercentPerCharge` | 8.0 | 0 – 1000 | Overcharge per charge |
+| | `chargeSeconds` | 4.0 | 0.1 – 3600 | All charges are lost this long after the last cast or channel tick |
+| `[bloodprice_set]` | `enabled` | true | | Set bonus on/off |
+| | `manaPerHealth` | 2.0 | 0.01 – 1000 | Missing mana one health point pays for |
+| | `minHealthPercent` | 30.0 | 0 – 100 | Never takes health below this share of max health (and never below 1) |
+| `[loot]` | `mode` | `AUTO` | `AUTO`, `ALWAYS`, `OFF` | RunelessRPG's own loot: only without Jewelry (RPG Series), always, or never |
+| | `uniques` | 5 tables | `"<loot table> <chance in percent>"` | One random item from `#runelessrpg:jewelry/uniques` |
+| | `setPieces` | 3 tables | same | One random item from `#runelessrpg:jewelry/set_pieces` |
+
+The loot tables must be the ones the game opens directly (`trial_chambers/reward_ominous`, not `reward_ominous_unique`).
 
 ## Common: `runelessrpg-common.toml`
 

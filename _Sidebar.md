@@ -10,6 +10,7 @@
 - [[Enchantments]]
 - [[Potions]]
 - [Mana orbs](Mana-Orbs)
+- [Jewelry and sets](Jewelry-and-Sets)
 
 **For pack makers**
 - [Pack integration](Pack-Integration)

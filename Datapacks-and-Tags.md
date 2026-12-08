@@ -104,6 +104,8 @@ with the same path as one from another mod replaces it.
 | `#runelessrpg:enchantable/armor` | `#minecraft:enchantable/armor` (optional) | Armor enchantments |
 | `#runelessrpg:enchantable/magic_weapon` | `#spell_power:enchantable/haste` (optional) | Spell weapon enchantments (also Resonant), spell weapon affixes (and excluded from the Mana Leech affix) |
 | `#runelessrpg:enchantable/weapon` | `#minecraft:swords`, `#minecraft:axes`, `#minecraft:enchantable/mace`, `#minecraft:enchantable/bow`, `#minecraft:enchantable/crossbow`, `#minecraft:enchantable/trident`, **minus** `#runelessrpg:enchantable/magic_weapon` | Mana-Thirsty |
+| `#runelessrpg:jewelry/uniques` | The four single uniques (optional) | RPG Series loot tag for tier 3 accessories (with Jewelry), RunelessRPG's own loot, see [Jewelry and sets](Jewelry-and-Sets#where-to-find-them) |
+| `#runelessrpg:jewelry/set_pieces` | The four set pieces (optional) | The same for tier 4 accessories |
 
 Tags are merged, but NeoForge tags can also take entries out with a `"remove"` list (ids or `#tags`), without
 `"replace": true`. `#runelessrpg:enchantable/weapon` uses it to keep spell weapons out, even if a pack puts a staff into

@@ -123,6 +123,8 @@ The emergency potion for hard fights in the `FULL_COST` mana mode:
 - The damage type `runelessrpg:mana_backlash` ignores armor and enchantments and is in `#minecraft:bypasses_armor`,
   `#minecraft:bypasses_enchantments` and `#minecraft:bypasses_cooldown`. Death message: "… overdrew their mana".
 - The debt itself stays; regeneration pays it back.
+- With the [Bloodprice set](Jewelry-and-Sets#bloodprice), health pays first and only the rest becomes debt. The backlash can then
+  kill you, because you are already low on health.
 
 ### Mana Harvest
 

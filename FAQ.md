@@ -64,6 +64,10 @@ In `DRAIN` mode the tooltip shows the cost of the full channel; stopping early p
 Yes: in `REDUCE_COST` mode it counts as −20 % Mana Cost and lowers the floor by 20 points. See
 [Spell costs](Spell-Costs#spell-infinity).
 
+**Why are there no rings and amulets?**
+They only exist with Curios API, on the server and the client. See [Jewelry and sets](Jewelry-and-Sets).
+
 **Where are the config files?**
-`config/runelessrpg-server.toml`, `config/runelessrpg-common.toml` and `config/runelessrpg-client.toml`. See
+`config/runelessrpg-server.toml`, `config/runelessrpg-common.toml`, `config/runelessrpg-client.toml`, and with Curios API
+`config/runelessrpg-jewelry-server.toml`. See
 [[Configuration]].

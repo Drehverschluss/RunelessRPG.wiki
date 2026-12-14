@@ -134,7 +134,8 @@ Since 0.3.0. Rules and examples: [Mana Orbs](Mana-Orbs).
 
 ## Jewelry: `runelessrpg-jewelry-server.toml`
 
-Since 0.5.0, only with Curios API. See [Jewelry and sets](Jewelry-and-Sets). A value of 0 removes that value from the item.
+Since 0.5.0, only with Curios API. See [Jewelry and sets](Jewelry-and-Sets) and, since 0.6.0, [Relics](Relics). A value of 0
+removes that value from the item.
 Changes also apply to worn items; a value raised from 0 counts after putting the item on again.
 
 | Section | Option | Default | Range |
@@ -159,6 +160,24 @@ Changes also apply to worn items; a value raised from 0 counts after putting the
 | | `manaLeechPercent` | 1.5 | 0 – 100 |
 | `[bloodprice_talisman]` | `maxHealth` (2 = one heart) | 4.0 | 0 – 1024 |
 | | `maxMana` | 10.0 | 0 – 100000 |
+| `[lapis_band]` (since 0.6.0) | `maxMana` | 4.0 | 0 – 100000 |
+| `[amethyst_charm]` (since 0.6.0) | `manaRegen` (per second) | 0.15 | 0 – 1000 |
+| `[bound_mana_shard]` (since 0.6.0) | `maxMana` | 6.0 | 0 – 100000 |
+| | `manaRegen` (per second) | 0.1 | 0 – 1000 |
+
+Relics with an effect (since 0.6.0):
+
+| Section | Option | Default | Range | Meaning |
+|---|---|---|---|---|
+| `[echoing_bell]` | `chancePercent` | 10.0 | 0 – 100 | Chance per counted hit (one roll per tick, none at full mana) |
+| | `mana` | 5.0 | 0 – 100000 | Mana of a proc, pays back debt first |
+| | `cooldownSeconds` | 20.0 | 0 – 3600 | Cooldown after a proc; the bell cannot be taken off meanwhile |
+| `[lens_of_clarity]` | `manaCostReductionPercent` | 25.0 | 0 – 100 | Clarity lowers Mana Cost by this many points; the floor still applies |
+| | `durationSeconds` | 8.0 | 0.05 – 3600 | Duration of Clarity |
+| | `cooldownSeconds` | 60.0 | 0 – 3600 | Cooldown of the lens, not shortened by spell haste |
+
+Duration and cooldown of the lens are written into its spell `runelessrpg:lens_of_clarity` on the server and the client. A data
+pack that replaces the spell file can change everything else, these two values come from the config.
 
 | Section | Option | Default | Range | Meaning |
 |---|---|---|---|---|
@@ -169,9 +188,12 @@ Changes also apply to worn items; a value raised from 0 counts after putting the
 | `[bloodprice_set]` | `enabled` | true | | Set bonus on/off |
 | | `manaPerHealth` | 2.0 | 0.01 – 1000 | Missing mana one health point pays for |
 | | `minHealthPercent` | 30.0 | 0 – 100 | Never takes health below this share of max health (and never below 1) |
-| `[loot]` | `mode` | `AUTO` | `AUTO`, `ALWAYS`, `OFF` | RunelessRPG's own loot: only without Jewelry (RPG Series), always, or never |
+| `[loot]` | `mode` | `AUTO` | `AUTO`, `ALWAYS`, `OFF` | RunelessRPG's own loot for rings and amulets: only without Jewelry (RPG Series), always, or never |
 | | `uniques` | 5 tables | `"<loot table> <chance in percent>"` | One random item from `#runelessrpg:jewelry/uniques` |
 | | `setPieces` | 3 tables | same | One random item from `#runelessrpg:jewelry/set_pieces` |
+| | `starterJewelry` (since 0.6.0) | 4 tables | same | One random item from `#runelessrpg:jewelry/starter` |
+| | `relicMode` (since 0.6.0) | `AUTO` | `AUTO`, `ALWAYS`, `OFF` | RunelessRPG's own loot for relics: only without Relics (RPG Series), always, or never |
+| | `relics` (since 0.6.0) | 6 tables | same | One random item from `#runelessrpg:relics` |
 
 The loot tables must be the ones the game opens directly (`trial_chambers/reward_ominous`, not `reward_ominous_unique`).
 

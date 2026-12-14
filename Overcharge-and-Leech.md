@@ -99,3 +99,6 @@ attribute because spell damage is usually much higher than weapon damage; give i
 - Gear of other mods or of the pack (normal attribute modifiers, see [Pack integration](Pack-Integration)).
 
 All sources add up.
+
+Since 0.6.0 the relic [Echoing Bell](Relics#echoing-bell) uses exactly the hits of the table above (both columns): a counted
+hit has a chance to restore a fixed amount of mana, even with 0 % leech.

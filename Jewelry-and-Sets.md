@@ -1,6 +1,8 @@
 # Jewelry and sets
 
-Since 0.5.0. Four unique rings and amulets with mana values, and two sets of a ring and an amulet with a set bonus.
+Since 0.5.0. Four unique rings and amulets with mana values, and two sets of a ring and an amulet with a set bonus. Since
+0.6.0 also two craftable [starter pieces](#starter-jewelry) for the early game. The relics for the trinket slot have their
+own page: [Relics](Relics).
 
 ![Rings and amulets](https://raw.githubusercontent.com/Drehverschluss/RunelessRPG/main/docs/images/jewelry.png)
 
@@ -9,10 +11,35 @@ RunelessRPG is the same as before (the log says "rings and amulets: off, they ne
 through its Curios compatibility layer.
 
 - RunelessRPG gives the player one ring and one necklace slot. More slots from other mods or datapacks work.
-- All pieces are **loot only**, there are no recipes and no trades. They are fireproof.
-- Every piece can be worn **only once**, also with several ring slots. Different pieces can be worn together.
+- The uniques and set pieces are **loot only**, there are no recipes and no trades. They are fireproof.
+- Every unique can be worn **only once**, also with several ring slots. Different pieces can be worn together. The starter
+  jewelry is not unique.
 - The values count in the slot, never in the hand.
 - All values are in [`runelessrpg-jewelry-server.toml`](Configuration#jewelry-runelessrpg-jewelry-servertoml).
+
+## Starter jewelry
+
+Since 0.6.0. Two simple pieces you can craft early. Fixed values: they help a lot at the start and are replaced later by
+better jewelry on their own.
+
+| Item | Slot | Value | Recipe |
+|---|---|---|---|
+| Lapis Band | ring | +4 Max Mana | 3 copper ingots and 1 lapis lazuli |
+| Amethyst Charm | necklace | +0.15 Mana Regeneration per second | string, copper ingot, amethyst shard |
+
+```
+Lapis Band          Amethyst Charm
+ .  L  .             .  S  .
+ C  .  C             .  C  .
+ .  C  .             .  A  .
+L = lapis lazuli, C = copper ingot, S = string, A = amethyst shard
+```
+
+- The shapes are the same as the gem rings and necklaces of Jewelry (RPG Series). The recipes unlock in the recipe book when
+  you pick up lapis lazuli or an amethyst shard.
+- **Not unique:** two Lapis Bands in two ring slots give +8 Max Mana. With two ring slots and one necklace slot you start with
+  28 instead of 20 Max Mana and 0.65 instead of 0.5 mana per second.
+- Common rarity, not fireproof, like the copper ring of Jewelry. They are also loot (see [below](#where-to-find-them)).
 
 ## Single uniques
 
@@ -81,10 +108,12 @@ tags, next to the jewelry of the same tier:
 
 | Items | Loot tag |
 |---|---|
+| Starter jewelry | `#rpg_series:loot_tier/tier_0_accessories` |
 | Single uniques | `#rpg_series:loot_tier/tier_3_accessories` |
 | Set pieces | `#rpg_series:loot_tier/tier_4_accessories` |
 
-With the default loot config of the RPG Series that means, for example, bastions and the Wither for the single uniques, and
+With the default loot config of the RPG Series that means, for example, mineshafts, igloos and shipwreck supply chests for
+the starter jewelry, bastions and the Wither for the single uniques, and
 end cities, the unique trial chamber rewards and the Warden for the set pieces. Spell Engine keeps a cache of these tags,
 so new entries only drop after the second start of the game or server (or after `/reload`).
 
@@ -99,14 +128,25 @@ so new entries only drop after the second start of the game or server (or after 
 | `minecraft:chests/trial_chambers/reward_ominous` | 4 % | 2 % |
 | `minecraft:chests/end_city_treasure` | – | 4 % |
 
+The starter jewelry (one random piece of `#runelessrpg:jewelry/starter`):
+
+| Loot table | Chance |
+|---|---|
+| `minecraft:chests/simple_dungeon` | 5 % |
+| `minecraft:chests/abandoned_mineshaft` | 4 % |
+| `minecraft:chests/shipwreck_supply` | 4 % |
+| `minecraft:chests/igloo_chest` | 10 % |
+
 Tables, chances and the mode (`AUTO`, `ALWAYS`, `OFF`) are in the `[loot]` section of the config. Why Jewelry decides:
 Spell Engine hands out the loot tags even without any RPG Series mod. Alone in them, these items would be in every
 chest.
 
 ## For pack developers
 
-- Item tags `#runelessrpg:jewelry/uniques` and `#runelessrpg:jewelry/set_pieces`: what RunelessRPG's own loot rolls from, and
-  what the RPG Series loot tags contain.
+- Item tags `#runelessrpg:jewelry/uniques`, `#runelessrpg:jewelry/set_pieces` and `#runelessrpg:jewelry/starter`: what
+  RunelessRPG's own loot rolls from, and what the RPG Series loot tags contain.
+- The recipes have the ids `runelessrpg:lapis_band` and `runelessrpg:amethyst_charm`. A data pack can replace them or turn
+  them off like any recipe.
 - To keep the items out of the RPG Series loot, take them out with a `"remove"` list, for example in
   `data/rpg_series/tags/item/loot_tier/tier_3_accessories.json`:
 
@@ -121,7 +161,8 @@ chest.
 
 ## With RunelessRPG Mana Bridge
 
-The values and both set bonuses also work while Iron's Spells 'n Spellbooks or Ars Nouveau leads the mana pool, and for
+The values (also of the starter jewelry) and both set bonuses also work while Iron's Spells 'n Spellbooks or Ars Nouveau
+leads the mana pool, and for
 their spells:
 
 - The 20 % of the Wellspring Band count on the leading mod's max mana with its flat bonuses.

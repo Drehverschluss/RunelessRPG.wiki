@@ -71,6 +71,7 @@ Fired on the logical server after a player's mana actually changed. Informationa
 | `POTION` | Mana Restoration (potion, splash, lingering cloud, tipped arrow) |
 | `ORB` | A [mana orb](Mana-Orbs) was picked up (since 0.3.0) |
 | `EXTERNAL` | A change through another mod's mana system: a compatibility mod or another mod's storage, see [Other mana systems](#other-mana-systems) (since 0.4.0). Changes the storage makes itself are reported in the same steps as `REGEN` |
+| `RELIC` | A relic gave mana: the [Echoing Bell](Relics#echoing-bell) after a hit, only with Curios API (since 0.6.0). Pays debt first, never above the maximum |
 
 ## Java example
 

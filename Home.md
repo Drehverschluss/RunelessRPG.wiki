@@ -29,8 +29,10 @@ datapack. Nothing is tied to one pack.
   [[Enchantments]] and [[Potions]].
 - **Mana orbs**: with the Potion of Mana Harvest, killed monsters and boss hits drop orbs that restore mana. See
   [Mana Orbs](Mana-Orbs).
-- **Rings, amulets and sets** with Curios API: four uniques and two sets with a bonus (charges that give Overcharge, or
-  paying missing mana with health). See [Jewelry and sets](Jewelry-and-Sets).
+- **Rings, amulets and sets** with Curios API: two craftable starter pieces, four uniques and two sets with a bonus (charges
+  that give Overcharge, or paying missing mana with health). See [Jewelry and sets](Jewelry-and-Sets).
+- **Relics** with Curios API: three small relics for Spell Engine's trinket slot (more max mana, mana back on hits, lower
+  mana costs for a few seconds). See [Relics](Relics).
 - **Apotheosis affixes** for all six attributes when Apotheosis is installed. See
   [Apotheosis affixes](Apotheosis-Affixes).
 - **Commands, API and events** for packs and other mods. See [[Commands]] and [API and events](API-and-Events).
@@ -45,8 +47,8 @@ datapack. Nothing is tied to one pack.
 
 **Without any optional mod**, the mana bar sits beside the hotbar, every Spell Engine spell that costs runes costs
 mana instead, and the class skills and weapon skills listed in the bundled tags cost mana as soon as their mods are
-installed. Enchantments and potions are always there. Affixes only exist with Apotheosis, rings and amulets only with
-Curios API; the bar docks at Miki's
+installed. Enchantments and potions are always there. Affixes only exist with Apotheosis, rings, amulets and relics only
+with Curios API; the bar docks at Miki's
 Fantasy HUD only when that is installed.
 
 ## Pages
@@ -60,9 +62,10 @@ Fantasy HUD only when that is installed.
 | [[Enchantments]] | The nine enchantments (mana and leech), item tags, availability |
 | [[Potions]] | Potions and effects, Mana Sickness, brewing, Borrowed Power backlash, Mana Harvest |
 | [Mana Orbs](Mana-Orbs) | Mana orbs from kills and boss hits, per-mob values, orbs without the potion |
-| [Jewelry and sets](Jewelry-and-Sets) | Rings and amulets, the sets Ascendant and Bloodprice, where to find them |
+| [Jewelry and sets](Jewelry-and-Sets) | Starter jewelry and its recipes, unique rings and amulets, the sets Ascendant and Bloodprice, where to find them |
+| [Relics](Relics) | Bound Mana Shard, Echoing Bell, Lens of Clarity, which hits count, where to find them |
 | [Apotheosis affixes](Apotheosis-Affixes) | The six affixes, the `runelessrpg:attribute` affix type |
-| [[Configuration]] | All options of the server, jewelry, common and client config |
+| [[Configuration]] | All options of the server, jewelry (and relics), common and client config |
 | [Datapacks and tags](Datapacks-and-Tags) | All tags, per-spell costs, the cost report |
 | [[Commands]] | All `/runelessrpg` commands |
 | [API and events](API-and-Events) | `RunelessApi`, `ManaCostEvent`, `ManaChangeEvent`, Java and KubeJS examples, experimental API for other mana systems, Overcharge for their spells and HUD mods with their own mana display |

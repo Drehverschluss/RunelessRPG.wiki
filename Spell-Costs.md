@@ -105,7 +105,8 @@ cost = base cost × max(floor, Mana Cost) × (1 + Overcharge)
 
 - **Mana Cost** (`runelessrpg:mana_cost`, 100 % by default) makes spells cheaper or more expensive. It has a lower
   limit, the **floor** `minManaCostPercent` (default 50 %): spells never cost less than half, however much Mana Cost
-  reduction a player stacks. There is no upper limit.
+  reduction a player stacks. There is no upper limit. Sources of reduction: enchantments, affixes, Magical Stability, the
+  Tranquil Pendant and, since 0.6.0, the effect Clarity of the [Lens of Clarity](Relics#lens-of-clarity) (−25 for 8 seconds).
 - **Overcharge** is added after the floor; it also raises damage and healing, see
   [Overcharge and leech](Overcharge-and-Leech).
 - Other mods and scripts can change the result with the [ManaCostEvent](API-and-Events).

@@ -11,6 +11,7 @@
 - [[Potions]]
 - [Mana orbs](Mana-Orbs)
 - [Jewelry and sets](Jewelry-and-Sets)
+- [[Relics]]
 
 **For pack makers**
 - [Pack integration](Pack-Integration)
